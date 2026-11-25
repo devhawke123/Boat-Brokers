@@ -303,6 +303,15 @@ export default function BoatEditForm(props: BoatEditFormProps) {
       if (mediaValues.brochure) formData.set('brochure', mediaValues.brochure, mediaValues.brochure.name)
       const newPhotos = mediaValues.photos.filter((photo) => photo.file)
       for (const photo of newPhotos) formData.append('photos', photo.file!, photo.name)
+      if (!isCreating) {
+        // Existing photos keep a numeric BoatImage id as `id`; new picks have a file.
+        const keptImageIds = mediaValues.photos.flatMap((photo) => {
+          if (photo.file) return []
+          const imageId = Number(photo.id)
+          return Number.isInteger(imageId) && imageId > 0 ? [imageId] : []
+        })
+        formData.set('keptImageIds', JSON.stringify(keptImageIds))
+      }
       if (mainImageId) {
         // An existing photo is referenced by id; a just-added one by its
         // position among the uploaded files (it has no id until saved).

@@ -157,6 +157,20 @@ const optionalCustomFields = z.preprocess(
     .optional(),
 );
 
+// Existing BoatImage ids to keep (in display order). Omitted = legacy
+// append-only behaviour. Present (even as []) = sync: delete any images not
+// listed, then reorder the kept ones. Accepts a JSON array string from FormData
+// or a real number array from JSON callers.
+const optionalKeptImageIds = z.preprocess((value) => {
+  if (value === undefined || value === null || value === "") return undefined;
+  if (typeof value !== "string") return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+}, z.array(z.coerce.number().int().positive()).max(20).optional());
+
 const shape = Object.fromEntries(OPTIONAL_STRING_FIELDS.map((field) => [field, optionalTrimmed])) as Record<
   (typeof OPTIONAL_STRING_FIELDS)[number],
   typeof optionalTrimmed
@@ -205,6 +219,9 @@ export const updateBoatSchema = z.object({
   // Alternatively, the index (within this request's uploaded photos) of a new
   // photo to use as the cover.
   mainNewPhotoIndex: z.coerce.number().int().min(0).optional(),
+  // When set, existing images not in this list are deleted. Callers that omit
+  // it keep the previous append-only update behaviour.
+  keptImageIds: optionalKeptImageIds,
   ...Object.fromEntries(
     OPTIONAL_STRING_FIELDS.map((field) => [field, updateOptionalTrimmed]),
   ) as Record<(typeof OPTIONAL_STRING_FIELDS)[number], typeof updateOptionalTrimmed>,

@@ -700,17 +700,19 @@ function MediaStep({ data, onChange, photos, setPhotos, setBrochure, setToast, s
                   >
                     <Expand size={16} />
                   </motion.button>
-                  {!photo.imageId && (
-                    <motion.button
-                      aria-label={`Remove ${photo.name}`}
-                      type="button"
-                      onClick={() => setPhotos((current) => current.filter((item) => item.id !== photo.id))}
-                      whileTap={reducedMotion ? undefined : { scale: 0.92 }}
-                      className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-white text-sp-brand-deep shadow-sm"
-                    >
-                      <X size={14} />
-                    </motion.button>
-                  )}
+                  <motion.button
+                    aria-label={`Remove ${photo.name}`}
+                    type="button"
+                    onClick={() => setPhotos((current) => {
+                      const removed = current.find((item) => item.id === photo.id)
+                      if (removed?.file) URL.revokeObjectURL(removed.src)
+                      return current.filter((item) => item.id !== photo.id)
+                    })}
+                    whileTap={reducedMotion ? undefined : { scale: 0.92 }}
+                    className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-white text-sp-brand-deep shadow-sm"
+                  >
+                    <X size={14} />
+                  </motion.button>
                 </motion.div>
               ))}
             </AnimatePresence>
@@ -720,12 +722,6 @@ function MediaStep({ data, onChange, photos, setPhotos, setBrochure, setToast, s
           <p className="mt-4 flex gap-2 text-[11px] leading-4 text-[#718694]">
             <Info size={14} className="shrink-0" />
             Drag photos to reorder them and choose a cover photo. The first photo is used as your cover.
-          </p>
-        )}
-        {photos.some((photo) => photo.imageId) && (
-          <p className="mt-2 flex gap-2 text-[11px] leading-4 text-[#718694]">
-            <Info size={14} className="shrink-0" />
-            Photos already on your listing can’t be removed here. Ask your broker if one needs to come down.
           </p>
         )}
       </SectionCard>

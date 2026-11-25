@@ -25,6 +25,10 @@ export function updateSeller(id: number, data: Prisma.SellerUpdateInput) {
   return prisma.seller.update({ where: { id }, data });
 }
 
+export function countSellerBoats(sellerId: number) {
+  return prisma.boat.count({ where: { sellerId } });
+}
+
 export function deleteSeller(id: number) {
   return prisma.seller.delete({ where: { id } });
 }

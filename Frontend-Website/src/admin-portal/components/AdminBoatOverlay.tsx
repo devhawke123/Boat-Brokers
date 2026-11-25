@@ -4,7 +4,7 @@ import { AnimatePresence } from 'framer-motion'
 import type { Notice } from '../../seller-portal/components/ToastNotice'
 import { useBoatListings, invalidateListingsCache } from '../../seller-portal/data/useBoatListings'
 import { useSellers } from '../../seller-portal/data/useSellers'
-import { addListingComment, updateListingStatus } from '../../seller-portal/lib/api'
+import { addListingComment, deleteSeller, updateListingStatus } from '../../seller-portal/lib/api'
 import { deleteBoat, fetchBoats, permanentlyDeleteBoat, restoreBoat, updateBoatSaleStatus, type ApiBoat } from '../../lib/api'
 import { useSales } from '../data/useSales'
 import { getStoredAdmin } from '../lib/session'
@@ -27,7 +27,7 @@ export default function AdminBoatOverlay({
   onNotice: (notice: Notice) => void
 }) {
   const { listings, refetch: refetchListings } = useBoatListings()
-  const { sellers: apiSellers } = useSellers()
+  const { sellers: apiSellers, refetch: refetchSellers } = useSellers()
   const { sales, refetch: refetchSales } = useSales()
   const navigate = useNavigate()
   const [selectedBoat, setSelectedBoat] = useState(boatId)
@@ -37,6 +37,7 @@ export default function AdminBoatOverlay({
   const [saleForm, setSaleForm] = useState<SaleStage | null>(null)
   const [saleView, setSaleView] = useState<number | null>(null)
   const [catalogBoats, setCatalogBoats] = useState<ApiBoat[]>([])
+  const [sellerBusy, setSellerBusy] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -57,8 +58,26 @@ export default function AdminBoatOverlay({
   function refresh() {
     invalidateListingsCache()
     refetchListings()
+    refetchSellers()
     refetchSales()
     void fetchBoats({ includeDeleted: true }).then(setCatalogBoats).catch(() => undefined)
+  }
+
+  async function removeSeller() {
+    if (!seller || sellerBusy) return false
+    setSellerBusy(true)
+    try {
+      await deleteSeller(seller.apiId)
+      setSellerOpen(false)
+      refresh()
+      onNotice({ type: 'success', title: 'Seller deleted', description: `${seller.name} has been permanently removed.` })
+      return true
+    } catch (err) {
+      onNotice({ type: 'error', title: 'Seller not deleted', description: err instanceof Error ? err.message : 'Please try again.' })
+      return false
+    } finally {
+      setSellerBusy(false)
+    }
   }
 
   async function setAvailability(target: InventoryBoat, value: Availability) {
@@ -140,6 +159,8 @@ export default function AdminBoatOverlay({
             onEdit={() => setSellerEditing(true)}
             onAddBoat={() => navigate('/boats/new/basic?seller=' + encodeURIComponent(seller.id))}
             onStatus={() => undefined}
+            onDelete={removeSeller}
+            busy={sellerBusy}
           />
         )}
       </AnimatePresence>

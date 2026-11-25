@@ -4,7 +4,7 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-m
 import { Archive, ArrowUpRight, Check, ChevronLeft, ChevronRight, Expand, Mail, MapPin, Pencil, Phone, Plus, RotateCcw, Sailboat, Search, Send, Star, Trash2, Users, X } from 'lucide-react'
 import { useBoatListings } from '../../seller-portal/data/useBoatListings'
 import { useSellers } from '../../seller-portal/data/useSellers'
-import { addListingComment, createSeller, updateListingStatus, updateSeller } from '../../seller-portal/lib/api'
+import { addListingComment, createSeller, deleteSeller, updateListingStatus, updateSeller } from '../../seller-portal/lib/api'
 import { completedAdditionalDetails } from '../../seller-portal/lib/additionalDetails'
 import { EASE, directionalArrowVariants, inventoryMotion } from '../../seller-portal/lib/motion'
 import type { Notice } from '../../seller-portal/components/ToastNotice'
@@ -129,11 +129,62 @@ export function BoatActionModal({ boat, action, onClose, onConfirm }: { boat: In
   </AdminRecordOverlay>
 }
 
-export function SellerDrawer({ seller, boats, behind, onClose, onBoat, onEdit, onAddBoat, onStatus }: { seller: InventorySeller; boats: InventoryBoat[]; behind?: boolean; onClose: () => void; onBoat: (id: string) => void; onEdit: () => void; onAddBoat: () => void; onStatus: (status: SellerStage) => void }) {
-  return <AdminRecordOverlay title={seller.name} avatar={initialsOf(seller.name)} eyebrow={`Seller / ${seller.code}`} behind={behind} onClose={onClose} footer={<><div className="admin-stage-footer"><span>Seller stage</span><AdminSelectField label="Seller stage" labelHidden variant="v2" value={seller.status} options={sellerStages} onChange={event => { if (event.target.value !== seller.status) onStatus(event.target.value as SellerStage) }} /></div><AccountButton onClick={onEdit}><Pencil size={15} />Edit seller</AccountButton><AccountButton kind="primary" onClick={onAddBoat}><Plus size={16} />Add boat</AccountButton></>}>
+function sellerBoatCountLabel(count: number) {
+  return count === 1 ? '1 linked boat' : `${count} linked boats`
+}
+
+function SellerDeleteBlocked({ seller, boatCount, onClose }: {
+  seller: InventorySeller
+  boatCount: number
+  onClose: () => void
+}) {
+  const done = useRef<HTMLButtonElement>(null)
+  return <AdminRecordOverlay modal noClose title="Cannot delete seller" subject={seller.name} initialFocusRef={done} onClose={onClose} footer={<AccountButton ref={done} kind="primary" onClick={onClose}>Done</AccountButton>}>
+    <p className="inventory-muted">This seller has {sellerBoatCountLabel(boatCount)}, including any drafts or archived listings. Remove or reassign these boats before deleting the seller.</p>
+  </AdminRecordOverlay>
+}
+
+function SellerDeleteConfirm({ seller, busy, onClose, onConfirm }: {
+  seller: InventorySeller
+  busy: boolean
+  onClose: () => void
+  onConfirm: () => void
+}) {
+  const keep = useRef<HTMLButtonElement>(null)
+  return <AdminRecordOverlay modal noClose title="Delete seller?" subject={seller.name} initialFocusRef={keep} onClose={() => { if (!busy) onClose() }} footer={<><AccountButton ref={keep} onClick={onClose} disabled={busy}>Keep seller</AccountButton><AccountButton kind="primary" disabled={busy} variants={{ rest: { backgroundColor: '#99465a' }, hover: { backgroundColor: '#80364a' } }} onClick={onConfirm}><Trash2 size={15} />Delete seller</AccountButton></>}>
+    <p className="inventory-muted">This permanently removes the seller account and their login. Listings and sales tied only to this seller are removed with it. It cannot be undone.</p>
+  </AdminRecordOverlay>
+}
+
+export function SellerDrawer({ seller, boats, behind, onClose, onBoat, onEdit, onAddBoat, onStatus, onDelete, busy = false }: {
+  seller: InventorySeller
+  boats: InventoryBoat[]
+  behind?: boolean
+  onClose: () => void
+  onBoat: (id: string) => void
+  onEdit: () => void
+  onAddBoat: () => void
+  onStatus: (status: SellerStage) => void
+  onDelete: () => Promise<boolean>
+  busy?: boolean
+}) {
+  const [deleteMode, setDeleteMode] = useState<'blocked' | 'confirm' | null>(null)
+  const [deleting, setDeleting] = useState(false)
+
+  async function confirmDelete() {
+    if (deleting || busy) return
+    setDeleting(true)
+    if (!await onDelete()) setDeleting(false)
+  }
+
+  return <AdminRecordOverlay title={seller.name} avatar={initialsOf(seller.name)} eyebrow={`Seller / ${seller.code}`} behind={behind} onClose={onClose} footer={<><div className="admin-stage-footer"><span>Seller stage</span><AdminSelectField label="Seller stage" labelHidden variant="v2" value={seller.status} options={sellerStages} onChange={event => { if (event.target.value !== seller.status) onStatus(event.target.value as SellerStage) }} /></div><AdminActionButton type="button" className="inventory-seller-delete" disabled={busy || deleting} onClick={() => setDeleteMode(boats.length > 0 ? 'blocked' : 'confirm')}><Trash2 size={16} strokeWidth={1.5} />Delete seller</AdminActionButton><AccountButton onClick={onEdit} disabled={busy || deleting}><Pencil size={15} />Edit seller</AccountButton><AccountButton kind="primary" onClick={onAddBoat} disabled={busy || deleting}><Plus size={16} />Add boat</AccountButton></>}>
     <section className="inventory-detail-section"><h3>Contact information</h3><dl className="inventory-contact-details"><ContactRow icon={Mail} label="Email address" value={seller.email} kind="email" /><ContactRow icon={Phone} label="Phone number" value={seller.phone} kind="phone" /><ContactRow icon={MapPin} label="Location" value={seller.location} /></dl></section>
     <p className="inventory-muted">Joined {date(seller.joined)}</p>
     <section className="inventory-detail-section"><div className="inventory-section-heading"><h3>Boats</h3><span>{boats.length}</span></div>{boats.length ? <div>{boats.map(boat => <BoatPreview key={boat.id} boat={boat} onClick={() => onBoat(boat.id)} />)}</div> : <p className="inventory-muted">No boats listed yet.</p>}</section>
+    <AnimatePresence>
+      {deleteMode === 'blocked' && <SellerDeleteBlocked key="seller-blocked" seller={seller} boatCount={boats.length} onClose={() => setDeleteMode(null)} />}
+      {deleteMode === 'confirm' && <SellerDeleteConfirm key="seller-confirm" seller={seller} busy={deleting || busy} onClose={() => setDeleteMode(null)} onConfirm={() => void confirmDelete()} />}
+    </AnimatePresence>
   </AdminRecordOverlay>
 }
 
@@ -336,6 +387,19 @@ export default function AdminInventory({ onNotice, notice, onDismissNotice }: { 
   function setSellerStage(target: InventorySeller, stage: SellerStage) {
     void attempt(() => updateSellerStatus(target.apiId, sellerStageValue[stage]), { type: 'success', title: 'Seller stage updated', description: `${target.name} is now ${stage.toLowerCase()}.` }, 'sellers')
   }
+  async function removeSeller(target: InventorySeller) {
+    try {
+      await deleteSeller(target.apiId)
+      if (profileSellerId === target.id) setProfileSellerId(null)
+      change({ seller: null })
+      refresh('sellers')
+      onNotice({ type: 'success', title: 'Seller deleted', description: `${target.name} has been permanently removed.` })
+      return true
+    } catch (error) {
+      onNotice({ type: 'error', title: 'Seller not deleted', description: errorMessage(error) })
+      return false
+    }
+  }
   async function perform(payload: { comment?: string }) {
     if (!boat || !action) return false
     if ((action === 'approve' || action === 'request-changes') && !hasListing(boat)) {
@@ -420,8 +484,8 @@ export default function AdminInventory({ onNotice, notice, onDismissNotice }: { 
       {!rows.length && (loading || loadError ? <motion.div className="leads-empty" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : .3 }}>{view === 'boats' ? <Sailboat size={25} /> : <Users size={25} />}<h2>{loading ? `Loading ${view}…` : `Couldn’t load ${view}`}</h2>{loadError && !loading && <><p>{loadError}</p><AccountButton onClick={() => refresh(view === 'boats' ? 'listings' : 'sellers', ...(view === 'boats' ? ['boats' as const] : []))}>Try again</AccountButton></>}</motion.div> : <motion.div className="leads-empty" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : .3 }}><Search size={25} /><h2>No {view} found</h2><p>Try another search or filter.</p><AccountButton onClick={() => { setSearch(''); change({ status: null, publication: null, availability: null, sale: null }) }}>Clear filters</AccountButton></motion.div>)}
       <footer className="leads-pagination"><p role="status">{rows.length ? `${(activePage - 1) * PAGE_SIZE + 1}–${Math.min(activePage * PAGE_SIZE, rows.length)} of ${rows.length} ${view}` : `0 ${view}`}</p><div><AdminActionButton type="button" aria-label="Previous page" disabled={activePage === 1} onClick={() => setPage(activePage - 1)}><ChevronLeft size={16} /></AdminActionButton><span>{activePage} / {pages}</span><AdminActionButton type="button" aria-label="Next page" disabled={activePage === pages} onClick={() => setPage(activePage + 1)}><ChevronRight size={16} /></AdminActionButton></div></footer>
     </section>
-    <AnimatePresence>{seller && <SellerDrawer key={`seller-${seller.id}`} seller={seller} boats={adminBoats.filter(item => item.sellerId === seller.id)} behind={Boolean(boat)} onClose={() => change({ seller: null, boat: null })} onBoat={id => change({ boat: id })} onEdit={() => setSellerForm(seller)} onAddBoat={() => navigate(`/boats/new/basic?seller=${encodeURIComponent(seller.id)}`)} onStatus={stage => setSellerStage(seller, stage)} />}{boat && boatSeller && <BoatDrawer key={`boat-${boat.id}`} behind={Boolean(profileSeller)} boat={boat} seller={boatSeller} activeSale={activeSaleFor(boat, sales)} hasSaleHistory={sales.some(sale => saleMatchesBoat(sale, boat.boatId))} onClose={() => change({ boat: null })} onSeller={() => setProfileSellerId(boatSeller.id)} onAction={setAction} onAvailability={value => setAvailability(boat, value)} onComment={message => comment(boat, message)} onSale={id => navigate(`/sales?sale=${id}`)} onRecordSale={setSaleForm} />}</AnimatePresence>
-    <AnimatePresence>{boat && profileSeller && <SellerDrawer key={'profile-' + profileSeller.id} seller={profileSeller} boats={adminBoats.filter(item => item.sellerId === profileSeller.id)} onClose={() => setProfileSellerId(null)} onBoat={id => { setProfileSellerId(null); change({ boat: id }) }} onEdit={() => setSellerForm(profileSeller)} onAddBoat={() => navigate('/boats/new/basic?seller=' + encodeURIComponent(profileSeller.id))} onStatus={stage => setSellerStage(profileSeller, stage)} />}</AnimatePresence>
+    <AnimatePresence>{seller && <SellerDrawer key={`seller-${seller.id}`} seller={seller} boats={adminBoats.filter(item => item.sellerId === seller.id)} behind={Boolean(boat)} onClose={() => change({ seller: null, boat: null })} onBoat={id => change({ boat: id })} onEdit={() => setSellerForm(seller)} onAddBoat={() => navigate(`/boats/new/basic?seller=${encodeURIComponent(seller.id)}`)} onStatus={stage => setSellerStage(seller, stage)} onDelete={() => removeSeller(seller)} />}{boat && boatSeller && <BoatDrawer key={`boat-${boat.id}`} behind={Boolean(profileSeller)} boat={boat} seller={boatSeller} activeSale={activeSaleFor(boat, sales)} hasSaleHistory={sales.some(sale => saleMatchesBoat(sale, boat.boatId))} onClose={() => change({ boat: null })} onSeller={() => setProfileSellerId(boatSeller.id)} onAction={setAction} onAvailability={value => setAvailability(boat, value)} onComment={message => comment(boat, message)} onSale={id => navigate(`/sales?sale=${id}`)} onRecordSale={setSaleForm} />}</AnimatePresence>
+    <AnimatePresence>{boat && profileSeller && <SellerDrawer key={'profile-' + profileSeller.id} seller={profileSeller} boats={adminBoats.filter(item => item.sellerId === profileSeller.id)} onClose={() => setProfileSellerId(null)} onBoat={id => { setProfileSellerId(null); change({ boat: id }) }} onEdit={() => setSellerForm(profileSeller)} onAddBoat={() => navigate('/boats/new/basic?seller=' + encodeURIComponent(profileSeller.id))} onStatus={stage => setSellerStage(profileSeller, stage)} onDelete={() => removeSeller(profileSeller)} />}</AnimatePresence>
     <AnimatePresence>{sellerForm && <SellerForm key="seller-form" seller={'id' in sellerForm ? sellerForm as InventorySeller : null} onClose={() => setSellerForm(null)} onSave={saveSeller} />}{action && boat && <BoatActionModal key={action} boat={boat} action={action} onClose={() => setAction(null)} onConfirm={perform} />}{boat && boatSeller && saleForm && <SaleRecordModal key="sale-form" boat={boat} seller={boatSeller} initialStage={saleForm} onClose={() => setSaleForm(null)} onNotice={onNotice} onSaved={record => { setSaleForm(null); invalidateSalesCache(); refetchSales(); refresh('listings'); onNotice({ type: 'success', title: record.status === 'Current' ? 'Sale started' : 'Sale recorded', description: 'The boat and Sales list have been updated together. Publication is unchanged.' }) }} />}</AnimatePresence>
   </InventoryNoticeContext.Provider>
 }

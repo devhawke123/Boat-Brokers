@@ -109,7 +109,7 @@ export function createBoatWithListing(
   });
 }
 
-export function updateBoat(
+export async function updateBoat(
   id: number,
   boatData: Partial<Omit<Prisma.BoatUncheckedUpdateInput, "sellerId">>,
   newImagePaths: string[] = [],
@@ -117,10 +117,38 @@ export function updateBoat(
   customFields?: CustomFieldInput[],
   mainImageId?: number,
   mainNewImagePath?: string,
+  // undefined = legacy append-only. Present = delete images not listed, then
+  // reorder the kept ones to match this order before appending new uploads.
+  keptImageIds?: number[],
 ) {
   return prisma.$transaction(async (tx) => {
+    const orphanedPaths: string[] = [];
     const data: Prisma.BoatUncheckedUpdateInput = { ...boatData };
     if (newBrochureUrl !== undefined) data.brochureUrl = newBrochureUrl;
+
+    if (keptImageIds !== undefined) {
+      const existingImages = await tx.boatImage.findMany({ where: { boatId: id } });
+      const existingById = new Map(existingImages.map((image) => [image.id, image]));
+      for (const imageId of keptImageIds) {
+        if (!existingById.has(imageId)) {
+          throw new Error(`Image ${imageId} does not belong to this boat`);
+        }
+      }
+
+      const keptSet = new Set(keptImageIds);
+      const toDelete = existingImages.filter((image) => !keptSet.has(image.id));
+      if (toDelete.length > 0) {
+        await tx.boatImage.deleteMany({ where: { id: { in: toDelete.map((image) => image.id) } } });
+        orphanedPaths.push(...toDelete.map((image) => image.path));
+      }
+
+      for (let position = 0; position < keptImageIds.length; position++) {
+        await tx.boatImage.update({
+          where: { id: keptImageIds[position] },
+          data: { position },
+        });
+      }
+    }
 
     if (mainImageId !== undefined) {
       const image = await tx.boatImage.findFirst({ where: { id: mainImageId, boatId: id } });
@@ -136,8 +164,12 @@ export function updateBoat(
     });
 
     if (newImagePaths.length > 0) {
-      // Determine next position index
-      const maxPos = boat.images.length > 0 ? Math.max(...boat.images.map((img) => img.position)) : -1;
+      const maxPos =
+        keptImageIds !== undefined
+          ? keptImageIds.length - 1
+          : boat.images.length > 0
+            ? Math.max(...boat.images.map((img) => img.position))
+            : -1;
       await tx.boatImage.createMany({
         data: newImagePaths.map((path, i) => ({ boatId: id, path, position: maxPos + 1 + i })),
       });
@@ -153,8 +185,31 @@ export function updateBoat(
       }
     }
 
-    // Refetch with updated images + customFields
-    return tx.boat.findUniqueOrThrow({ where: { id }, include: boatInclude });
+    let updated = await tx.boat.findUniqueOrThrow({ where: { id }, include: boatInclude });
+
+    // If the cover pointed at a deleted image (or was never set), promote the
+    // first remaining photo. Skip when the caller already chose a cover.
+    if (keptImageIds !== undefined && mainImageId === undefined && !mainNewImagePath) {
+      const coverStillValid = updated.imageUrl != null && updated.images.some((image) => image.path === updated.imageUrl);
+      if (!coverStillValid) {
+        const nextCover = updated.images[0]?.path ?? null;
+        updated = await tx.boat.update({
+          where: { id },
+          data: { imageUrl: nextCover },
+          include: boatInclude,
+        });
+      }
+    }
+
+    const removablePaths: string[] = [];
+    for (const stored of [...new Set(orphanedPaths)]) {
+      const used = await tx.boat.count({
+        where: { OR: [{ imageUrl: stored }, { brochureUrl: stored }, { images: { some: { path: stored } } }] },
+      });
+      if (used === 0) removablePaths.push(stored);
+    }
+
+    return { boat: updated, orphanedPaths: removablePaths };
   });
 }
 

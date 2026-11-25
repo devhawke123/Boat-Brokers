@@ -192,6 +192,7 @@ export async function updateBoatHandler(req: Request, res: Response) {
     customFields,
     mainImageId,
     mainNewPhotoIndex,
+    keptImageIds,
     sellTimeline: _sellTimeline,
     contactTime: _contactTime,
     listerType: _listerType,
@@ -204,6 +205,13 @@ export async function updateBoatHandler(req: Request, res: Response) {
   const newImagePaths = (files.photos ?? []).map((file) => `/uploads/boats/${file.filename}`);
   const brochureFile = files.brochure?.[0];
   const newBrochureUrl = brochureFile ? `/uploads/brochures/${brochureFile.filename}` : undefined;
+
+  if (keptImageIds !== undefined) {
+    const existingIds = new Set(existing.images.map((image) => image.id));
+    if (keptImageIds.some((imageId) => !existingIds.has(imageId))) {
+      return res.status(400).json({ error: "One or more kept image ids are invalid for this boat." });
+    }
+  }
 
   // Map frontend field names to DB column names (same as createBoatHandler)
   const FIELD_MAP: Record<string, string> = {
@@ -239,7 +247,7 @@ export async function updateBoatHandler(req: Request, res: Response) {
   // Keep name and boatName in sync
   if (mappedFields.name) mappedFields.boatName = mappedFields.name;
 
-  const boat = await updateBoat(
+  const { boat, orphanedPaths } = await updateBoat(
     id,
     mappedFields as Prisma.BoatUncheckedUpdateInput,
     newImagePaths,
@@ -247,7 +255,18 @@ export async function updateBoatHandler(req: Request, res: Response) {
     customFields,
     mainImageId,
     mainNewPhotoIndex !== undefined ? newImagePaths[mainNewPhotoIndex] : undefined,
+    keptImageIds,
   );
+
+  for (const stored of orphanedPaths) {
+    const abs = resolveUpload(stored);
+    if (!abs) continue;
+    try {
+      fs.unlinkSync(abs);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== "ENOENT") console.error("Could not remove upload", abs, err);
+    }
+  }
 
   // Email only on the false -> true transition, not on every subsequent edit
   // of an already-sold boat.

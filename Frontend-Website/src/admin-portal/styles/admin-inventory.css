@@ -76,6 +76,7 @@
 .inventory-modal-title-line .inventory-comment-info button:focus-visible { outline: 2px solid #2584be; outline-offset: -4px; }
 .inventory-header-statuses dd { margin: 0; }
 .inventory-workflow-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; width: 100%; }
+.inventory-seller-delete { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; margin-right: auto; color: #99465a; font-size: var(--v2-type-caption); }
 .inventory-footer-sale { display: flex; flex: 0 0 100%; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #e1e8ee; }
 .inventory-footer-sale > span { color: #506f84; font-size: var(--v2-type-caption); font-weight: 600; }
 .inventory-footer-sale > .wizard-select { width: 165px; }

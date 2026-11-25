@@ -329,6 +329,13 @@ export function boatFormData({ data, photos, brochure, sellerId, editing }: Boat
 
   const newPhotos = photos.filter((photo) => photo.file)
   for (const photo of newPhotos) form.append('photos', photo.file as File, photo.name)
+  // On edit, send which existing images to keep (in order). Omitted by older
+  // callers so the API stays append-only for them; when present the server
+  // deletes any BoatImage not listed.
+  if (editing) {
+    const keptImageIds = photos.flatMap((photo) => (photo.imageId != null ? [photo.imageId] : []))
+    form.set('keptImageIds', JSON.stringify(keptImageIds))
+  }
   // The first photo is the cover; on edit tell the server which one that is.
   const cover = photos[0]
   if (editing && cover?.imageId) form.set('mainImageId', String(cover.imageId))

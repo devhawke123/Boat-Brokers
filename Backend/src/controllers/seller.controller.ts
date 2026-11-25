@@ -1,7 +1,10 @@
 import { createHash, randomBytes } from "crypto";
+import fs from "fs";
+import path from "path";
 import type { Request, Response } from "express";
 import { hashPassword, verifyPassword } from "../lib/password";
 import {
+  countSellerBoats,
   createSeller,
   deleteSeller,
   findAllSellers,
@@ -28,6 +31,15 @@ import {
 import { publicSiteOrigin } from "../lib/publicOrigin";
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
+const uploadsRoot = path.resolve(__dirname, "..", "..", "uploads");
+
+// Stored paths look like "/uploads/sellers/abc.jpg" — resolve under uploads/
+// and refuse anything that would escape it.
+function resolveUpload(stored: string) {
+  if (!stored.startsWith("/uploads/")) return null;
+  const abs = path.resolve(uploadsRoot, stored.slice("/uploads/".length));
+  return abs.startsWith(uploadsRoot + path.sep) ? abs : null;
+}
 
 function hashResetToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
@@ -94,7 +106,29 @@ export async function deleteSellerHandler(req: Request, res: Response) {
   const existing = await findSellerById(id);
   if (!existing) return res.status(404).json({ error: "Seller not found" });
 
+  const boatCount = await countSellerBoats(id);
+  if (boatCount > 0) {
+    const label = boatCount === 1 ? "1 linked boat" : `${boatCount} linked boats`;
+    return res.status(409).json({
+      error: `This seller has ${label}, including any drafts or archived listings. Remove or reassign these boats before deleting the seller.`,
+    });
+  }
+
   await deleteSeller(id);
+
+  if (existing.avatarUrl) {
+    const abs = resolveUpload(existing.avatarUrl);
+    if (abs) {
+      try {
+        fs.unlinkSync(abs);
+      } catch (err) {
+        if ((err as NodeJS.ErrnoException).code !== "ENOENT") {
+          console.error("Could not remove seller avatar", abs, err);
+        }
+      }
+    }
+  }
+
   res.status(204).send();
 }
 
