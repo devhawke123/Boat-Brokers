@@ -196,6 +196,13 @@ export const canReviewListing = (boat: InventoryBoat) => boat.listingId != null 
 // (status REJECTED) is the only non-archive way to take it off the storefront.
 export const canRequestListingChanges = (boat: InventoryBoat) => boat.listingId != null && !boat.archived && boat.status !== 'REJECTED'
 export const hasListing = (boat: InventoryBoat) => boat.listingId != null
+// Edit listing opens the boat wizard with a numeric BoatListing id. Catalogue-
+// only rows (id like boat-353, listingId null) have no listing to load.
+export const canEditListing = (boat: InventoryBoat) => boat.listingId != null && !boat.archived
+export function listingEditPath(boat: InventoryBoat) {
+  if (boat.listingId == null) return null
+  return `/boats/new/review?draft=${boat.listingId}`
+}
 
 // The newest sale that has not been cancelled is the boat's live transaction.
 // Some API rows can omit nested boat/buyer/seller when a related record was deleted.

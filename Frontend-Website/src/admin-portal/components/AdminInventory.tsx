@@ -14,7 +14,7 @@ import type { ApiSale } from '../lib/api'
 import { getStoredAdmin } from '../lib/session'
 import { useSales, invalidateSalesCache } from '../data/useSales'
 import { approvalStatuses } from '../lib/adminOverview'
-import { activeSaleFor, boatSpecificationGroups, canRequestListingChanges, canReviewListing, featuredRefusal, hasListing, mergeInventoryBoats, publicationStatus, saleMatchesBoat, sellerStageValue, sellerStages, toInventorySeller } from '../lib/inventory'
+import { activeSaleFor, boatSpecificationGroups, canEditListing, canRequestListingChanges, canReviewListing, featuredRefusal, hasListing, listingEditPath, mergeInventoryBoats, publicationStatus, saleMatchesBoat, sellerStageValue, sellerStages, toInventorySeller } from '../lib/inventory'
 import type { Availability, InventoryBoat, InventoryComment, InventoryPhoto, InventorySeller, SellerStage } from '../lib/inventory'
 import type { SaleStage } from '../lib/saleRecords'
 import SaleRecordModal from './SaleRecordModal'
@@ -212,7 +212,10 @@ export function BoatDrawer({ boat, seller, activeSale, hasSaleHistory, onClose, 
   return <AdminRecordOverlay behind={behind} title={boat.name} eyebrow={`Boat / ${boat.code}`} headerExtra={<dl className="inventory-header-statuses"><div><dt>Approval</dt><dd><Badge>{boat.approval}</Badge></dd></div><div><dt>Publication</dt><dd><Badge>{publicationStatus(boat)}</Badge></dd></div>{approved && <div><dt>Sale status</dt><dd><Badge>{boat.availability}</Badge></dd></div>}</dl>} onClose={onClose} footer={<div className="inventory-workflow-footer">
       {!boat.archived && approved && !activeSale && <div className="inventory-footer-sale"><span>Sale status</span><div className="sales-availability-actions"><AdminSelectField label="Sale status" labelHidden variant="v2" value={boat.availability} options={boat.published && boat.availability !== 'Sold' ? ['Available', 'Under offer'] : boat.availability === 'Sold' ? [] : [boat.availability]} footerAction={onRecordSale ? { label: 'Record sale', onSelect: () => onRecordSale(boat.availability === 'Sold' ? 'Completed' : 'Current') } : undefined} onChange={event => { if (event.target.value !== boat.availability) onAvailability(event.target.value as Availability) }} /></div></div>}
       <InventoryActionMenu items={[
-        { label: 'Edit listing', icon: Pencil, disabled: boat.archived, onSelect: () => navigate(`/boats/new/review?draft=${boat.id}`) },
+        { label: 'Edit listing', icon: Pencil, disabled: !canEditListing(boat), onSelect: () => {
+          const path = listingEditPath(boat)
+          if (path) navigate(path)
+        } },
         { label: boat.archived ? 'Restore listing' : 'Archive listing', icon: boat.archived ? RotateCcw : Archive, onSelect: () => onAction(boat.archived ? 'restore' : 'archive') },
         ...(boat.archived ? [{ label: 'Delete permanently', icon: Trash2, onSelect: () => onAction('delete') }] : []),
       ]} />

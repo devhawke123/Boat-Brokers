@@ -33,6 +33,14 @@ export default function AdminBoatWizard() {
           return
         }
         if (draftParam && !draftParam.startsWith('draft-')) {
+          // Inventory used to pass catalogue ids like "boat-353". The wizard
+          // only loads BoatListing rows by numeric id — reject those early.
+          if (draftParam.startsWith('boat-') || !/^\d+$/.test(draftParam)) {
+            throw new Error(
+              'This boat has no listing record, so it cannot be edited here. ' +
+                'Boats created without a listing need one attached in the database first.',
+            )
+          }
           const id = Number(draftParam)
           if (!Number.isFinite(id)) throw new Error('That listing could not be opened.')
           const listing = await fetchListing(id)
