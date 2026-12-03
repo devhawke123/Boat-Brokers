@@ -194,7 +194,9 @@ export function mapApiBoatToListing(boat: ApiBoat): BoatListing {
     berthsCount: parseBerthsCount(boat.noOfBerths),
     boatType: clean(boat.boatType) ?? 'Narrowboats',
     searchText,
-    yearBuilt: clean(boat.yearBuilt) ?? 'N/A',
+    // Admin/basic info often stores the year in `year`; seller/public fields use
+    // `yearBuilt`. Prefer yearBuilt, then fall back so At a glance / cards show it.
+    yearBuilt: clean(boat.yearBuilt) ?? clean(boat.year) ?? 'N/A',
     builder: clean(boat.builder) ?? clean(boat.hullBuilder) ?? 'N/A',
     sternType: clean(boat.sternType) ?? 'N/A',
     // The catalogue doesn't record fuel type; these are canal narrowboats,
