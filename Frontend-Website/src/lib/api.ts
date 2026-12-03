@@ -100,6 +100,12 @@ export type ApiBoat = {
 
   saloonSeating: string | null
   saloonDinette: string | null
+  saloonOther?: string | null
+
+  bowCover?: string | null
+  sternCover?: string | null
+  navigationEquipment?: string | null
+  exteriorOther?: string | null
 
   galleyCooker: string | null
   galleyFridgeFreezer: string | null

@@ -80,7 +80,7 @@ export default function JargonGlossary() {
           groups.map((group) => (
             <div key={group.letter} id={`jargon-${group.letter}`} className="flex scroll-mt-8 flex-col gap-6">
               <div className="flex items-center gap-6">
-                <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-navy-dark font-display text-2xl text-white">
+                <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-blue font-display text-2xl text-white">
                   {group.letter}
                 </span>
                 <div className="h-px flex-1 bg-blue/[0.54]" />

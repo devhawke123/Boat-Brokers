@@ -74,7 +74,7 @@ export default function NoelCrearyJourney() {
                 aria-hidden="true"
                 className={`absolute top-[1.125rem] left-[7.5rem] hidden size-4 -translate-x-1/2 rounded-full border-2 sm:block ${
                   isPresent
-                    ? 'border-navy-darkest bg-navy-darkest shadow-[0_0_0_4px_#eaf4fc]'
+                    ? 'border-blue bg-blue shadow-[0_0_0_4px_#eaf4fc]'
                     : 'border-[#4fa8dc] bg-white shadow-[0_0_0_4px_#eaf4fc]'
                 }`}
               />

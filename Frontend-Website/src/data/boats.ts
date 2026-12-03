@@ -27,6 +27,7 @@ export type BoatDetail = {
   electrical: BoatSpec[]
   gas: BoatSpec[]
   interior: BoatSpec[]
+  exterior: BoatSpec[]
   additional: BoatSpec[]
   brochureUrl?: string
   videoUrl?: string
@@ -64,7 +65,7 @@ export type BoatListing = {
 }
 
 export const boatStatusStyles: Record<Exclude<BoatStatus, null>, { label: string; className: string }> = {
-  featured: { label: 'Featured', className: 'bg-navy-dark' },
+  featured: { label: 'Featured', className: 'bg-blue' },
   'under-offer': { label: 'Under Offer', className: 'bg-[#f59e0b]' },
   sold: { label: 'Sold', className: 'bg-[#1e293b]' },
 }
@@ -235,14 +236,16 @@ export function mapApiBoatToListing(boat: ApiBoat): BoatListing {
         ['Anodes', boat.anodes],
         ['Documentation available', boat.documentationAvailable],
       ]),
+      // Two-column fill order: Boat length/beam | Galley, Draft | Bathroom,
+      // Internal headroom | Bedroom, Saloon | Other.
       dimensions: specs([
+        ['Boat length/beam', boat.lengthBeam ?? boat.boatLength],
+        ['Galley', boat.galleyLength],
         ['Draft', boat.draft],
-        ['Internal headroom', boat.internalHeadroom],
-        ['Saloon length', boat.saloonLength],
-        ['Galley length', boat.galleyLength],
-        ['Bathroom length', boat.bathroomLength],
-        ['Bedroom length', boat.bedroomLength],
-        ['Boat length', boat.boatLength],
+        ['Bathroom', boat.bathroomLength],
+        ['Internal headroom (centre)', boat.internalHeadroom],
+        ['Bedroom', boat.bedroomLength],
+        ['Saloon', boat.saloonLength],
         ['Other', boat.dimensionsOther],
       ]),
       engineDetails: specs([
@@ -253,7 +256,6 @@ export function mapApiBoatToListing(boat: ApiBoat): BoatListing {
         ['Alternator(s)', boat.alternator],
         ['Weedhatch', boat.weedhatch],
         ['Diesel tank capacity', boat.dieselTankCapacity],
-        ['Solar panels', boat.solarPanels],
         ['Notes', boat.engineExtraNotes],
       ]),
       heating: specs([
@@ -270,6 +272,7 @@ export function mapApiBoatToListing(boat: ApiBoat): BoatListing {
         ['Inverter/charger', boat.inverterCharger],
         ['Landline socket', boat.landlineSocket],
         ['Galvanic isolator', boat.galvanicIsolator],
+        ['Solar panels', boat.solarPanels],
         ['Notes', boat.electricalExtraNotes],
       ]),
       gas: specs([
@@ -288,6 +291,12 @@ export function mapApiBoatToListing(boat: ApiBoat): BoatListing {
           ['Side doors', boat.sideDoors],
           ['Windows', boat.windows],
         ]),
+        ...groupedSpecs('Saloon', [
+          ['Seating', boat.saloonSeating],
+          ['Dinette', boat.saloonDinette],
+          ['TV', boat.tv],
+          ['Other', boat.saloonOther],
+        ]),
         ...groupedSpecs('Galley', [
           ['Cooker', boat.galleyCooker],
           ['Fridge/freezer', boat.galleyFridgeFreezer],
@@ -304,15 +313,16 @@ export function mapApiBoatToListing(boat: ApiBoat): BoatListing {
           ['Bed', boat.bedroomBed],
           ['Wardrobe/storage', boat.bedroomWardrobeStorage],
         ]),
-        ...groupedSpecs('Saloon', [
-          ['Seating', boat.saloonSeating],
-          ['Dinette', boat.saloonDinette],
-          ['TV', boat.tv],
-        ]),
         ...specs([
           ['Notes', boat.interiorExtraNotes ?? boat.galleyExtraNotes ?? boat.bathroomExtraNotes ?? boat.bedroomExtraNotes],
         ]),
       ],
+      exterior: specs([
+        ['Bow cover', boat.bowCover],
+        ['Stern cover', boat.sternCover],
+        ['Navigation', boat.navigationEquipment],
+        ['Other', boat.exteriorOther],
+      ]),
       additional: specs((boat.customFields ?? []).map((f) => [f.label, f.value] as [string, string])),
       // No fallback links: a missing brochure/video/tour disables its button on the detail page.
       brochureUrl: boat.brochureUrl ?? undefined,

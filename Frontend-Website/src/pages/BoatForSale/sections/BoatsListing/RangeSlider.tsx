@@ -62,7 +62,7 @@ export default function RangeSlider({ min, max, step, value, onChange }: RangeSl
   return (
     <div ref={trackRef} className="relative h-1.5 w-full touch-none rounded-full bg-[#e5e7eb]">
       <div
-        className="absolute inset-y-0 rounded-full bg-navy-dark"
+        className="absolute inset-y-0 rounded-full bg-blue"
         style={{ left: `${percent(low)}%`, right: `${100 - percent(high)}%` }}
       />
       <div
@@ -74,7 +74,7 @@ export default function RangeSlider({ min, max, step, value, onChange }: RangeSl
         aria-valuenow={low}
         onPointerDown={startDrag('low')}
         onKeyDown={handleKeyDown('low')}
-        className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-2 border-navy-dark bg-white shadow"
+        className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-2 border-blue bg-white shadow"
         style={{ left: `${percent(low)}%` }}
       />
       <div
@@ -86,7 +86,7 @@ export default function RangeSlider({ min, max, step, value, onChange }: RangeSl
         aria-valuenow={high}
         onPointerDown={startDrag('high')}
         onKeyDown={handleKeyDown('high')}
-        className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-2 border-navy-dark bg-white shadow"
+        className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-2 border-blue bg-white shadow"
         style={{ left: `${percent(high)}%` }}
       />
     </div>

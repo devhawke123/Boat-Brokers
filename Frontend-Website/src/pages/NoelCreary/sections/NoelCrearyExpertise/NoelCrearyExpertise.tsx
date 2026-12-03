@@ -33,7 +33,7 @@ export default function NoelCrearyExpertise() {
             variant="dark"
             label="Buy Boats Now"
             href="/boats-for-sale"
-            className="w-fit bg-navy-darkest"
+            className="w-fit"
           />
         </div>
       </div>

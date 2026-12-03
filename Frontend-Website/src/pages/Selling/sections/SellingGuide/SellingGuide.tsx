@@ -136,7 +136,7 @@ export default function SellingGuide() {
                 <span
                   className={`flex size-10 shrink-0 items-center justify-center rounded-full text-base font-bold ${
                     isActive || isDone
-                      ? 'bg-navy-dark text-white ring-4 ring-[#f5f8fa] ring-offset-2 ring-offset-navy-dark'
+                      ? 'bg-blue text-white ring-4 ring-[#f5f8fa] ring-offset-2 ring-offset-blue'
                       : 'border-2 border-[#e5e7eb] bg-white text-[#9ca3af]'
                   }`}
                 >
@@ -200,7 +200,7 @@ export default function SellingGuide() {
             onClick={() => setCurrent((c) => Math.min(steps.length - 1, c + 1))}
             disabled={isLast}
             className={`inline-flex min-w-[8rem] items-center justify-center gap-3 rounded-full px-6 py-2.5 text-sm font-semibold tracking-[0.25px] text-white ${
-              isLast ? 'cursor-not-allowed bg-[#9ca3af]' : 'bg-navy-dark hover:opacity-90'
+              isLast ? 'cursor-not-allowed bg-[#9ca3af]' : 'bg-blue hover:opacity-90'
             }`}
           >
             Next

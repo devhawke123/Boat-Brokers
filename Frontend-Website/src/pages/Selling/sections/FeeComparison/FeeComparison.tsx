@@ -109,7 +109,7 @@ export default function FeeComparison() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3 bg-navy-darkest px-5 py-4 sm:px-8 sm:py-5">
+          <div className="flex items-center justify-between gap-3 bg-blue px-5 py-4 sm:px-8 sm:py-5">
             <span className="text-[10px] font-bold tracking-[1px] text-white/60 uppercase">
               No Sale, No Fee
             </span>

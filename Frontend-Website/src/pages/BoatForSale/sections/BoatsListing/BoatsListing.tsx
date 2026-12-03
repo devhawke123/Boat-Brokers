@@ -146,7 +146,7 @@ function FilterPanel({ filters, onChange, onClear, boatTypeCounts }: FilterPanel
                 if (el) el.indeterminate = !allTypesSelected && filters.boatTypes.length > 0
               }}
               onChange={toggleAllBoatTypes}
-              className="size-[18px] accent-navy-dark"
+              className="size-[18px] accent-blue"
             />
             <span className="font-medium text-[#1e293b]">All Types</span>
             <span className="ml-auto text-sm text-[#9ca3af]">
@@ -159,7 +159,7 @@ function FilterPanel({ filters, onChange, onClear, boatTypeCounts }: FilterPanel
                 type="checkbox"
                 checked={filters.boatTypes.includes(type)}
                 onChange={() => toggleBoatType(type)}
-                className="size-[18px] accent-navy-dark"
+                className="size-[18px] accent-blue"
               />
               <span className="text-[#1e293b]">{type}</span>
               <span className="ml-auto text-sm text-[#9ca3af]">({boatTypeCounts[type] ?? 0})</span>

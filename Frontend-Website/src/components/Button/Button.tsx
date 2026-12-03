@@ -20,10 +20,10 @@ type ButtonAsAnchor = CommonProps &
 type ButtonProps = ButtonAsButton | ButtonAsAnchor
 
 const variantClasses: Record<ButtonVariant, string> = {
-  dark: 'border-2 border-transparent bg-navy-dark text-white hover:border-navy-dark hover:bg-white hover:text-navy-dark',
+  dark: 'border-2 border-transparent bg-blue text-white hover:border-blue hover:bg-white hover:text-navy-dark',
   light: 'border-2 border-transparent bg-white text-black hover:border-black hover:bg-black hover:text-white',
   'outline-white': 'border-2 border-white bg-transparent text-white hover:bg-white hover:text-navy-dark',
-  'outline-dark': 'border-2 border-navy-dark bg-transparent text-navy-dark hover:bg-navy-dark hover:text-white',
+  'outline-dark': 'border-2 border-blue bg-transparent text-blue hover:bg-blue hover:text-white',
 }
 
 function ArrowRightIcon() {

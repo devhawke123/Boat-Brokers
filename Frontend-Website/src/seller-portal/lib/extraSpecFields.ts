@@ -81,10 +81,22 @@ export const EXTRA_SPEC_SECTIONS = [
     fields: [
       ['saloonDinette', 'Saloon dinette', 'e.g. Yes - Pullman style'],
       ['tv', 'TV', 'e.g. 24in Smart TV - by separate negotiation'],
+      ['saloonOther', 'Saloon other', 'e.g. Multi-fuel stove in saloon'],
       ['galleyCooker', 'Galley cooker', 'e.g. 2 ring hob & eye level oven/grill'],
       ['galleyFridgeFreezer', 'Fridge / freezer', 'e.g. 12V undercounter fridge & freezer'],
       ['galleyMicrowave', 'Microwave', 'e.g. Yes - 800W'],
       ['galleyWashingMachine', 'Washing machine', 'e.g. Available via separate negotiation'],
+    ],
+  },
+  {
+    section: 'exterior',
+    title: 'Exterior',
+    description: 'Covers and deck equipment buyers will notice first.',
+    fields: [
+      ['bowCover', 'Bow cover', 'e.g. Cratch cover'],
+      ['sternCover', 'Stern cover', 'e.g. Pram hood'],
+      ['navigationEquipment', 'Navigation', 'e.g. GPS, depth sounder'],
+      ['exteriorOther', 'Other exterior', 'e.g. Roof-mounted solar frames'],
     ],
   },
   {
@@ -128,6 +140,7 @@ const GROUP_SECTION: Record<string, string> = {
   'Water & Heating': 'heating',
   Electrical: 'electrical',
   Interior: 'interior',
+  Exterior: 'exterior',
 }
 
 type SpecGroup = [title: string, fields: [key: string, label: string, unit?: string][]]
@@ -138,6 +151,8 @@ export function withExtraSpecGroups<G extends SpecGroup>(groups: G[]): G[] {
   const extras = (section: string) => EXTRA_SPEC_SECTIONS.filter((group) => group.section === section).flatMap((group) => group.fields.map(([key, label]) => [key, label]))
   return groups.flatMap((group) => {
     const merged = [group[0], [...group[1], ...extras(GROUP_SECTION[group[0]] ?? '')]] as G
-    return group[0] === 'Electrical' ? [merged, ['Gas', extras('gas')] as G] : [merged]
+    if (group[0] === 'Electrical') return [merged, ['Gas', extras('gas')] as G]
+    if (group[0] === 'Interior') return [merged, ['Exterior', extras('exterior')] as G]
+    return [merged]
   })
 }

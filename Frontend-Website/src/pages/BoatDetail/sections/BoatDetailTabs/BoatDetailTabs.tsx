@@ -13,6 +13,7 @@ const tabs = [
   'Electrical',
   'Gas',
   'Interior',
+  'Exterior',
   'Additional',
 ] as const
 type Tab = (typeof tabs)[number]
@@ -25,6 +26,7 @@ const tabDetailKey: Record<Tab, keyof BoatListing['detail']> = {
   Electrical: 'electrical',
   Gas: 'gas',
   Interior: 'interior',
+  Exterior: 'exterior',
   Additional: 'additional',
 }
 
@@ -38,8 +40,8 @@ function SpecList({ rows }: { rows: BoatSpec[] }) {
           key={`${row.label}-${i}`}
           className="flex flex-col gap-1 border-b border-[#f3f4f6] py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
         >
-          <dt className="text-sm text-[#6e6e6e]">{row.label}</dt>
-          <dd className="text-sm font-medium text-navy-dark sm:text-right">{row.value}</dd>
+          <dt className="min-w-[11rem] shrink-0 text-sm whitespace-nowrap text-[#6e6e6e]">{row.label}</dt>
+          <dd className="min-w-0 text-sm font-medium text-navy-dark sm:text-right">{row.value}</dd>
         </div>
       ))}
     </dl>

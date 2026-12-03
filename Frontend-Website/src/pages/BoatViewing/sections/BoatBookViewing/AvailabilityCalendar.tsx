@@ -116,11 +116,11 @@ export default function AvailabilityCalendar({ slots, selectedSlotId, onSelectSl
                 className={[
                   'relative flex aspect-square items-center justify-center rounded-lg text-sm font-medium transition-colors duration-300',
                   isSelected
-                    ? 'bg-navy-dark text-white'
+                    ? 'bg-blue text-white'
                     : hasSlots
                       ? 'text-navy-dark hover:bg-badge-bg'
                       : 'cursor-not-allowed text-[#d1d5db]',
-                  isToday && !isSelected ? 'ring-1 ring-inset ring-navy-dark/30' : '',
+                  isToday && !isSelected ? 'ring-1 ring-inset ring-blue/30' : '',
                 ].join(' ')}
               >
                 {date.getDate()}
@@ -161,8 +161,8 @@ export default function AvailabilityCalendar({ slots, selectedSlotId, onSelectSl
                   onClick={() => onSelectSlot(slot.id)}
                   className={
                     selectedSlotId === slot.id
-                      ? 'rounded-lg border-2 border-navy-dark bg-navy-dark px-4 py-2 text-sm font-semibold text-white'
-                      : 'rounded-lg border-2 border-[#e5e7eb] px-4 py-2 text-sm font-semibold text-ink transition-colors duration-300 hover:border-navy-dark'
+                      ? 'rounded-lg border-2 border-blue bg-blue px-4 py-2 text-sm font-semibold text-white'
+                      : 'rounded-lg border-2 border-[#e5e7eb] px-4 py-2 text-sm font-semibold text-ink transition-colors duration-300 hover:border-blue'
                   }
                 >
                   {formatTime(slot.startsAt)}

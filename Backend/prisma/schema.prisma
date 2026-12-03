@@ -103,6 +103,13 @@ model Boat {
   // Interior - Saloon
   saloonSeating String?
   saloonDinette String?
+  saloonOther   String? @db.Text
+
+  // Exterior
+  bowCover             String? @db.Text
+  sternCover           String? @db.Text
+  navigationEquipment  String? @db.Text
+  exteriorOther        String? @db.Text
 
   // Interior - Galley
   galleyCooker         String?

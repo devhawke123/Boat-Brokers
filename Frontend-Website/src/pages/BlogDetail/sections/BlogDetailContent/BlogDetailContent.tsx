@@ -121,7 +121,7 @@ export default function BlogDetailContent({ post }: BlogDetailContentProps) {
               <div className="flex w-full flex-col items-center gap-3 pt-2 sm:w-auto sm:gap-4 sm:pt-4">
                 <a
                   href="/boats-for-sale"
-                  className="inline-flex w-full items-center justify-center gap-3 rounded-lg bg-navy-darkest px-10 py-4 text-base font-bold text-white sm:w-auto sm:text-lg"
+                  className="inline-flex w-full items-center justify-center gap-3 rounded-lg bg-blue px-10 py-4 text-base font-bold text-white sm:w-auto sm:text-lg"
                 >
                   Boats for Sale
                 </a>

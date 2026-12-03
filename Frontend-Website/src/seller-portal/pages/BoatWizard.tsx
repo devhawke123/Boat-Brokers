@@ -58,7 +58,7 @@ const steps = [
   },
 ]
 // Section cards each spec step already renders, so extra cards continue the numbering.
-const BUILT_IN_CARDS: Record<string, number> = { history: 3, dimensions: 2, engine: 1, heating: 1, electrical: 1, gas: 0, interior: 1 }
+const BUILT_IN_CARDS: Record<string, number> = { history: 3, dimensions: 2, engine: 1, heating: 1, electrical: 1, gas: 0, interior: 1, exterior: 0 }
 
 const specSections = [
   { key: 'history', title: 'History' },
@@ -68,6 +68,7 @@ const specSections = [
   { key: 'electrical', title: 'Electrical' },
   { key: 'gas', title: 'Gas' },
   { key: 'interior', title: 'Interior' },
+  { key: 'exterior', title: 'Exterior' },
   { key: 'additional', title: 'Additional details' },
 ]
 function initialListingData(listing: ClientListing | undefined): WizardData {

@@ -65,6 +65,12 @@ const OPTIONAL_STRING_FIELDS = [
   // Interior - Saloon
   "saloonSeating",
   "saloonDinette",
+  "saloonOther",
+  // Exterior
+  "bowCover",
+  "sternCover",
+  "navigationEquipment",
+  "exteriorOther",
   // Interior - Galley
   "galleyCooker",
   "galleyFridgeFreezer",

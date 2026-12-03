@@ -75,6 +75,11 @@ export type SpecificationsValues = {
   windows: string
   saloonSeating: string
   saloonDinette: string
+  saloonOther: string
+  bowCover: string
+  sternCover: string
+  navigationEquipment: string
+  exteriorOther: string
   galleyCooker: string
   galleyFridgeFreezer: string
   galleyMicrowave: string
@@ -151,6 +156,11 @@ export const initialSpecificationsValues: SpecificationsValues = {
   windows: '',
   saloonSeating: '',
   saloonDinette: '',
+  saloonOther: '',
+  bowCover: '',
+  sternCover: '',
+  navigationEquipment: '',
+  exteriorOther: '',
   galleyCooker: '',
   galleyFridgeFreezer: '',
   galleyMicrowave: '',
@@ -175,6 +185,7 @@ export type SpecTab =
   | 'electrical'
   | 'gas'
   | 'interior'
+  | 'exterior'
   | 'additional'
 
 const SPEC_TABS: { id: SpecTab; label: string; icon: string }[] = [
@@ -185,6 +196,7 @@ const SPEC_TABS: { id: SpecTab; label: string; icon: string }[] = [
   { id: 'electrical', label: 'Electrical', icon: electricalIcon },
   { id: 'gas', label: 'Gas', icon: gasIcon },
   { id: 'interior', label: 'Interior', icon: interiorIcon },
+  { id: 'exterior', label: 'Exterior', icon: dimensionsIcon },
   { id: 'additional', label: 'Additional', icon: addFieldIcon },
 ]
 
@@ -265,19 +277,19 @@ export default function SpecificationsForm({
       {activeTab === 'dimensions' && (
         <div className="flex flex-col gap-6">
           <FieldRow>
+            {field('boatLength', 'Boat length/beam', 'e.g. 57ft x 6ft 10in')}
+            {field('galleyLength', 'Galley', 'e.g. 10ft 1in')}
+          </FieldRow>
+          <FieldRow>
             {field('draft', 'Draft', 'e.g. 24in')}
-            {field('internalHeadroom', 'Internal headroom', 'e.g. 6ft 4in (centre)')}
+            {field('bathroomLength', 'Bathroom', 'e.g. 6ft 1in')}
           </FieldRow>
           <FieldRow>
-            {field('saloonLength', 'Saloon length', 'e.g. 16ft - including dinette')}
-            {field('galleyLength', 'Galley length', 'e.g. 10ft 1in')}
+            {field('internalHeadroom', 'Internal headroom (centre)', 'e.g. 6ft 4in (centre)')}
+            {field('bedroomLength', 'Bedroom', 'e.g. 10ft')}
           </FieldRow>
           <FieldRow>
-            {field('bathroomLength', 'Bathroom length', 'e.g. 6ft 1in')}
-            {field('bedroomLength', 'Bedroom length', 'e.g. 10ft')}
-          </FieldRow>
-          <FieldRow>
-            {field('boatLength', 'Boat length', 'e.g. 57ft')}
+            {field('saloonLength', 'Saloon', 'e.g. 16ft - including dinette')}
             {field('dimensionsOther', 'Other', 'e.g. Beam 6ft 10in')}
           </FieldRow>
         </div>
@@ -299,9 +311,8 @@ export default function SpecificationsForm({
           </FieldRow>
           <FieldRow>
             {field('dieselTankCapacity', 'Diesel tank capacity', 'e.g. 180 litres approx.')}
-            {field('solarPanels', 'Solar panels', 'e.g. 3 x 175W with Victron MPPT controller')}
+            {field('engineExtraNotes', 'Notes', 'e.g. N/A')}
           </FieldRow>
-          <FieldRow>{field('engineExtraNotes', 'Notes', 'e.g. N/A')}</FieldRow>
         </div>
       )}
 
@@ -332,9 +343,12 @@ export default function SpecificationsForm({
             {field('inverterCharger', 'Inverter/charger', 'e.g. 1500W inverter & Victron 80Amp charger')}
             {field('landlineSocket', 'Landline socket', 'e.g. Stern')}
           </FieldRow>
-          <FieldRow>{field('galvanicIsolator', 'Galvanic isolator', 'e.g. Yes - Victron')}</FieldRow>
           <FieldRow>
-            {field('electricalExtraNotes', 'Notes', 'e.g. Victron solar panels 3 x 175W controlled by Victron MPPT controller')}
+            {field('galvanicIsolator', 'Galvanic isolator', 'e.g. Yes - Victron')}
+            {field('solarPanels', 'Solar panels', 'e.g. 3 x 175W with Victron MPPT controller')}
+          </FieldRow>
+          <FieldRow>
+            {field('electricalExtraNotes', 'Notes', 'e.g. Recently rewired to BSS standard')}
           </FieldRow>
         </div>
       )}
@@ -371,7 +385,10 @@ export default function SpecificationsForm({
             {field('saloonSeating', 'Saloon seating', 'e.g. Pullman dinette with 2 armchairs')}
             {field('saloonDinette', 'Saloon dinette', 'e.g. yes - Pullman style')}
           </FieldRow>
-          <FieldRow>{field('tv', 'Saloon TV', 'e.g. Saloon 24in Smart TV - By separate negotiation')}</FieldRow>
+          <FieldRow>
+            {field('tv', 'Saloon TV', 'e.g. Saloon 24in Smart TV - By separate negotiation')}
+            {field('saloonOther', 'Saloon other', 'e.g. Multi-fuel stove in saloon')}
+          </FieldRow>
           <FieldRow>
             {field('galleyCooker', 'Galley cooker', 'e.g. Domino 2 ring hob & Thetford eye level oven/grill')}
             {field('galleyFridgeFreezer', 'Galley fridge/freezer', 'e.g. 12V Shoreline undercounter fridge & 12V freezer')}
@@ -393,6 +410,19 @@ export default function SpecificationsForm({
             {field('bedroomWardrobeStorage', 'Bedroom wardrobe/storage', 'e.g. Fitted wardrobe and under-bed drawers')}
           </FieldRow>
           <FieldRow>{field('interiorExtraNotes', 'Notes', 'e.g. Double glazed hatch & bow doors')}</FieldRow>
+        </div>
+      )}
+
+      {activeTab === 'exterior' && (
+        <div className="flex flex-col gap-6">
+          <FieldRow>
+            {field('bowCover', 'Bow cover', 'e.g. Cratch cover')}
+            {field('sternCover', 'Stern cover', 'e.g. Pram hood')}
+          </FieldRow>
+          <FieldRow>
+            {field('navigationEquipment', 'Navigation', 'e.g. GPS, depth sounder')}
+            {field('exteriorOther', 'Other', 'e.g. Roof-mounted solar frames')}
+          </FieldRow>
         </div>
       )}
 

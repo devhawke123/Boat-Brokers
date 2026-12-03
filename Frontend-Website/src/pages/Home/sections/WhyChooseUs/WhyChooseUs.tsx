@@ -54,7 +54,7 @@ export default function WhyChooseUs() {
                 key={reason.title}
                 className="flex flex-1 flex-col items-start justify-center gap-3 rounded-lg bg-white p-5 short:p-3 text-left lg:items-center lg:text-center"
               >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-navy-darkest lg:size-14">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-blue lg:size-14">
                   <img src={reason.icon} alt="" aria-hidden="true" className="size-[22px] object-contain lg:size-7" />
                 </span>
                 <h3 className="font-display text-h6 text-ink capitalize">
@@ -81,7 +81,7 @@ export default function WhyChooseUs() {
                 key={reason.title}
                 className="flex flex-1 flex-col items-start justify-center gap-3 rounded-lg bg-white p-5 short:p-3 text-left lg:items-center lg:text-center"
               >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-navy-darkest lg:size-14">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-blue lg:size-14">
                   <img src={reason.icon} alt="" aria-hidden="true" className="size-[22px] object-contain lg:size-7" />
                 </span>
                 <h3 className="font-display text-h6 text-ink capitalize">

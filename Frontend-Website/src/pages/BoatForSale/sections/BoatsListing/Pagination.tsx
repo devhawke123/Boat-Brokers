@@ -50,7 +50,7 @@ export default function Pagination({ page, totalPages, onPageChange }: Paginatio
             aria-current={item === page ? 'page' : undefined}
             className={`flex size-11 items-center justify-center rounded-xl text-base font-medium ${
               item === page
-                ? 'bg-navy-dark text-white shadow-[0px_1px_1px_rgba(0,0,0,0.05)]'
+                ? 'bg-blue text-white shadow-[0px_1px_1px_rgba(0,0,0,0.05)]'
                 : 'border border-[#e2e8f0] text-[#1e293b]'
             }`}
           >

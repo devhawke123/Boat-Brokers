@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { boatStatusStyles, type BoatListing } from '../../../../data/boats'
+import type { BoatListing } from '../../../../data/boats'
+import { boatStatusStyles } from '../../../../data/boats'
 
 type BoatListingCardProps = {
   boat: BoatListing
@@ -8,21 +7,13 @@ type BoatListingCardProps = {
 
 export default function BoatListingCard({ boat }: BoatListingCardProps) {
   const status = boat.status ? boatStatusStyles[boat.status] : null
-  const [isEnlarged, setIsEnlarged] = useState(false)
-
-  useEffect(() => {
-    if (!isEnlarged) return
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsEnlarged(false)
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [isEnlarged])
+  const detailHref = `/boats/${boat.slug}`
+  const isUnderOffer = boat.status === 'under-offer'
 
   return (
     <article className="relative flex w-full flex-col overflow-hidden rounded-2xl border border-[#e2e8f0] bg-white shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1),0px_2px_4px_-1px_rgba(0,0,0,0.06)]">
-      <div className="relative h-[300px] w-full shrink-0 overflow-hidden">
-        <img src={boat.image} alt={boat.name} className="size-full object-cover" />
+      <a href={detailHref} className="relative h-[300px] w-full shrink-0 overflow-hidden" aria-label={`View details for ${boat.name}`}>
+        <img src={boat.image} alt={boat.name} className="size-full object-cover transition-transform duration-300 hover:scale-[1.02]" />
         {status && (
           <span
             className={`absolute top-3 left-3 rounded-md px-2.5 py-1 font-bold tracking-[0.6px] text-white uppercase shadow-sm ${
@@ -32,8 +23,7 @@ export default function BoatListingCard({ boat }: BoatListingCardProps) {
             {status.label}
           </span>
         )}
-       
-      </div>
+      </a>
 
       <div className="flex flex-col gap-4 p-5">
         <div className="flex flex-col gap-2">
@@ -43,70 +33,53 @@ export default function BoatListingCard({ boat }: BoatListingCardProps) {
         </div>
 
         <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-b border-[#e2e8f0] pb-4 text-sm text-[#4b5563]">
-          <div className="col-span-2 flex gap-1.5">
-            <dt className="font-medium text-[#1e293b]">Location:</dt>
-            <dd>{boat.location.replace(/^location\s+/i, '')}</dd>
+          <div className="flex gap-1.5">
+            <dt className="shrink-0 font-medium text-[#1e293b]">Length:</dt>
+            <dd className="min-w-0 truncate">{boat.length}</dd>
           </div>
           <div className="flex gap-1.5">
-            <dt className="font-medium text-[#1e293b]">Length:</dt>
-            <dd>{boat.length}</dd>
+            <dt className="shrink-0 font-medium text-[#1e293b]">Stern:</dt>
+            <dd className="min-w-0 truncate">{boat.sternType || '—'}</dd>
           </div>
           <div className="flex gap-1.5">
-            <dt className="font-medium text-[#1e293b]">Berths:</dt>
-            <dd>{boat.berths}</dd>
+            <dt className="shrink-0 font-medium text-[#1e293b]">Year Built:</dt>
+            <dd className="min-w-0 truncate">{boat.yearBuilt}</dd>
           </div>
           <div className="flex gap-1.5">
-            <dt className="font-medium text-[#1e293b]">Built:</dt>
-            <dd>{boat.yearBuilt}</dd>
+            <dt className="shrink-0 font-medium text-[#1e293b]">Builder:</dt>
+            <dd className="min-w-0 truncate">{boat.builder}</dd>
           </div>
           <div className="flex gap-1.5">
-            <dt className="font-medium text-[#1e293b]">Style:</dt>
-            <dd>{boat.sternType || '—'}</dd>
+            <dt className="shrink-0 font-medium text-[#1e293b]">Berths:</dt>
+            <dd className="min-w-0 truncate">{boat.berths}</dd>
+          </div>
+          <div className="flex gap-1.5">
+            <dt className="shrink-0 font-medium text-[#1e293b]">Location:</dt>
+            <dd className="min-w-0 truncate">{boat.location.replace(/^location\s+/i, '')}</dd>
           </div>
         </dl>
 
         <div className="flex items-center justify-between">
           <p
             className={`font-body font-bold ${
-              boat.status === 'sold' ? 'text-3xl text-red-600' : 'text-2xl text-navy-dark'
+              boat.status === 'sold'
+                ? 'text-3xl text-red-600'
+                : isUnderOffer
+                  ? 'text-2xl text-[#f59e0b]'
+                  : 'text-2xl text-navy-dark'
             }`}
           >
             {boat.price}
           </p>
           <a
-            href={`/boats/${boat.slug}`}
-            className="relative z-10 text-xl font-semibold text-navy-dark hover:underline"
+            href={detailHref}
+            className="relative z-10 text-xl font-semibold text-blue hover:underline"
             aria-label={`View details for ${boat.name}`}
           >
             View Details
           </a>
         </div>
       </div>
-
-      <button
-        type="button"
-        onClick={() => setIsEnlarged(true)}
-        aria-label={`Enlarge image of ${boat.name}`}
-        className="absolute inset-0 cursor-zoom-in"
-      />
-
-      {isEnlarged &&
-        createPortal(
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${boat.name} image`}
-            onClick={() => setIsEnlarged(false)}
-            className="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/80 p-4 sm:p-10"
-          >
-            <img
-              src={boat.image}
-              alt={boat.name}
-              className="max-h-full max-w-full rounded-2xl object-contain shadow-btn"
-            />
-          </div>,
-          document.body,
-        )}
     </article>
   )
 }

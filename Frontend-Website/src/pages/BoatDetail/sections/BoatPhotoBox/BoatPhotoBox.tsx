@@ -13,6 +13,7 @@ export default function BoatPhotoBox({ boat }: BoatPhotoBoxProps) {
   const images = boat.images.length > 0 ? boat.images : [boat.image]
   const activeImage = images[activeIndex] ?? boat.image
   const hasMany = images.length > 1
+  const photoLabel = hasMany ? `View photos (${images.length})` : 'View photo'
 
   function goTo(index: number) {
     setActiveIndex((index + images.length) % images.length)
@@ -40,10 +41,15 @@ export default function BoatPhotoBox({ boat }: BoatPhotoBoxProps) {
       <button
         type="button"
         onClick={() => setIsLightboxOpen(true)}
-        aria-label="View full-size photo"
-        className="absolute inset-0 size-full cursor-zoom-in"
+        aria-label={photoLabel}
+        className="group absolute inset-0 size-full cursor-zoom-in"
       >
         <img src={activeImage} alt={`${boat.name} photo ${activeIndex + 1}`} className="size-full object-cover" />
+        <span className="absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/70 via-black/40 to-transparent px-3 pt-10 pb-3">
+          <span className="rounded-full bg-blue px-3 py-1 text-xs font-semibold text-navy-darkest shadow-sm">
+            {photoLabel}
+          </span>
+        </span>
       </button>
 
       {hasMany && (
@@ -52,7 +58,7 @@ export default function BoatPhotoBox({ boat }: BoatPhotoBoxProps) {
             type="button"
             onClick={() => goTo(activeIndex - 1)}
             aria-label="Previous photo"
-            className="absolute top-1/2 left-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white transition-colors hover:bg-black/60"
+            className="absolute top-1/2 left-2 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white transition-colors hover:bg-black/60"
           >
             <IconChevronLeft className="size-5" />
           </button>
@@ -60,11 +66,11 @@ export default function BoatPhotoBox({ boat }: BoatPhotoBoxProps) {
             type="button"
             onClick={() => goTo(activeIndex + 1)}
             aria-label="Next photo"
-            className="absolute top-1/2 right-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white transition-colors hover:bg-black/60"
+            className="absolute top-1/2 right-2 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white transition-colors hover:bg-black/60"
           >
             <IconChevronRight className="size-5" />
           </button>
-          <span className="pointer-events-none absolute right-2 bottom-2 rounded-full bg-black/50 px-2 py-0.5 text-xs font-medium text-white">
+          <span className="pointer-events-none absolute top-2 right-2 rounded-full bg-black/50 px-2 py-0.5 text-xs font-medium text-white">
             {activeIndex + 1} / {images.length}
           </span>
         </>
