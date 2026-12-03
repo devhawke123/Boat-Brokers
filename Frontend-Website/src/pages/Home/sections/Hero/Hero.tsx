@@ -1,4 +1,4 @@
-import heroBg from '../../../../assets/test.png'
+import heroBg from '../../../../assets/homepage-hero.jpg'
 import Navbar from '../../../../components/Navbar/Navbar'
 import Button from '../../../../components/Button/Button'
 
@@ -13,7 +13,7 @@ export default function Hero() {
           className="object-center lg:object-[center_65%]"
         />
       </div>
-      <div className="pointer-events-none absolute inset-0 rounded-3xl bg-[linear-gradient(180deg,rgba(0,0,0,0.35)_0%,rgba(0,0,0,0)_35%,rgba(0,0,0,0.15)_100%)]" />
+      <div className="pointer-events-none absolute inset-0 rounded-3xl bg-[linear-gradient(180deg,rgba(0,0,0,0.18)_0%,rgba(0,0,0,0)_40%,rgba(0,0,0,0.08)_100%)]" />
       <Navbar />
 
       <div className="relative z-[5] flex max-w-[45rem] flex-col gap-[30px] overflow-x-hidden short:gap-4">

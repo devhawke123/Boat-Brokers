@@ -1,4 +1,4 @@
-import boatsHeroBg from '../../assets/BoatsForSale2 (2).png'
+import boatsHeroBg from '../../assets/boats-for-sale-hero.jpg'
 import PageHero from '../../components/PageHero/PageHero'
 import BoatsListing from './sections/BoatsListing/BoatsListing'
 import GetInTouch from './sections/GetInTouch/GetInTouch'
@@ -15,7 +15,7 @@ export default function BoatForSale() {
         titleFont="accent"
         scrollHint
         body="Find a boat that fits your lifestyle, plans, and budget. Explore our carefully selected boats and start your next adventure on the waterways."
-        overlayClassName="bg-black/45"
+        overlayClassName="bg-black/25"
         animateEntrance
       />
       <BoatsListing />

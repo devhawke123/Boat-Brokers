@@ -1,4 +1,4 @@
-import heroBg from '../../assets/blogpageherobanenrnew.png'
+import heroBg from '../../assets/blog-hero.jpg'
 import PageHero from '../../components/PageHero/PageHero'
 import BlogListing from './sections/BlogListing/BlogListing'
 import CtaBanner from '../../components/CtaBanner/CtaBanner'
@@ -18,7 +18,7 @@ export default function Blog() {
         body="Explore expert knowledge, thoughtful guidance and essential insights for navigating the world of narrowboats with confidence."
         titleClassName="[text-shadow:0px_0px_10px_black]"
         bodyClassName="max-w-[43.75rem] text-sm leading-[1.5] tracking-[-0.32px] text-[#ededed] [text-shadow:0px_0px_10px_black] sm:text-base"
-        overlayClassName="bg-[linear-gradient(rgba(0,0,0,0.45),rgba(0,0,0,0.45))]"
+        overlayClassName="bg-black/25"
       />
       <BlogListing />
       <CtaBanner />

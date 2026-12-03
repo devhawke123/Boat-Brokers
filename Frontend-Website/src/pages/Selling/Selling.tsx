@@ -1,4 +1,4 @@
-import sellingHeroBg from '../../assets/sellingheronew.png'
+import sellingHeroBg from '../../assets/selling-hero.jpg'
 import PageHero from '../../components/PageHero/PageHero'
 import SellingProcessSteps from './sections/SellingProcessSteps/SellingProcessSteps'
 import WhyUseABroker from './sections/WhyUseABroker/WhyUseABroker'
@@ -17,7 +17,7 @@ export default function Selling() {
         activeLabel="Selling"
         title="The Selling Process"
         body="Ready to sell your boat? We make the process simple and straightforward, helping you present your boat to the right buyers and achieve the best possible outcome."
-        overlayClassName="bg-[linear-gradient(rgba(0,0,0,0.45),rgba(0,0,0,0.45))]"
+        overlayClassName="bg-black/25"
         titleClassName="[text-shadow:0px_0px_10px_black]"
         bodyClassName="max-w-[35rem] text-sm leading-[26px] text-[#ededed] [text-shadow:0px_0px_10px_black] sm:text-xl sm:leading-[30px]"
         animateEntrance

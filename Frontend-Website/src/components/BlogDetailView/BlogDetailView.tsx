@@ -23,7 +23,7 @@ export default function BlogDetailView({ post }: BlogDetailViewProps) {
         maxWidthClassName="max-w-[66.875rem]"
         gapClassName="gap-4"
         titleClassName="[text-shadow:0px_0px_10px_black]"
-        overlayClassName="bg-[linear-gradient(rgba(0,0,0,0.45),rgba(0,0,0,0.45))]"
+        overlayClassName="bg-black/25"
         eyebrow={
           <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold tracking-[2.4px] text-[#d1d5db] uppercase [text-shadow:0px_0px_10px_black]">
             <span>{post.date}</span>

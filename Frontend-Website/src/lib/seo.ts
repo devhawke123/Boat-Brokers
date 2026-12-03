@@ -1,4 +1,4 @@
-﻿import defaultShareImage from '../assets/test.png'
+﻿import defaultShareImage from '../assets/homepage-hero.jpg'
 import { faqs } from '../data/faqs'
 
 export const SITE_URL = 'https://theboatbrokers.co.uk'

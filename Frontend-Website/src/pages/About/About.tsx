@@ -1,4 +1,4 @@
-import aboutHeroBg from '../../assets/aboutus2.png'
+import aboutHeroBg from '../../assets/about-hero.jpg'
 import PageHero from '../../components/PageHero/PageHero'
 import OurStory from './sections/OurStory/OurStory'
 import BuySellConfidence from './sections/BuySellConfidence/BuySellConfidence'
@@ -18,7 +18,7 @@ export default function About() {
         title="About Us"
         titleFont="accent"
         body="We make buying and selling boats simple, personal, and stress-free, with expert guidance every step of the way."
-        overlayClassName="bg-[linear-gradient(rgba(0,0,0,0.45),rgba(0,0,0,0.45))]"
+        overlayClassName="bg-black/25"
         titleClassName="[text-shadow:0px_0px_10px_black]"
         bodyClassName="max-w-[35rem] text-sm leading-[26px] text-[#ededed] [text-shadow:0px_0px_10px_black] sm:text-xl sm:leading-[30px]"
         contentClassName="mt-20 sm:mt-0"

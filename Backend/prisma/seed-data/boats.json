@@ -1063,7 +1063,8 @@
     "bedroomBed": "5ft kingsize extending bed",
     "bedroomDinette": "Pullman between galley & saloon",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "virtualTourUrl": "https://my.matterport.com/show/?m=86X6dTNxMxq"
   },
   {
     "name": "BRENDA",

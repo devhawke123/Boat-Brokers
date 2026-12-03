@@ -80,7 +80,7 @@ export default function PageHero({
   titleClassName = '',
   body,
   bodyClassName = 'max-w-[35rem] text-base leading-[26px] text-[#ededed] sm:text-xl sm:leading-[30px]',
-  overlayClassName = 'bg-[linear-gradient(180deg,rgba(0,0,0,0.35)_0%,rgba(0,0,0,0)_35%,rgba(0,0,0,0.15)_100%)]',
+  overlayClassName = 'bg-[linear-gradient(180deg,rgba(0,0,0,0.18)_0%,rgba(0,0,0,0)_40%,rgba(0,0,0,0.08)_100%)]',
   maxWidthClassName = 'max-w-[43rem]',
   gapClassName = 'gap-6',
   contentClassName = '',

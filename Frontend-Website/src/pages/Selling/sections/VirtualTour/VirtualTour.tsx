@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import tourVideoThumb from '../../../../assets/tour-video-thumb.png'
-import tourLivingRoom from '../../../../assets/tour-living-room.png'
-import tourBed from '../../../../assets/tour-bed.png'
-import tourKitchen from '../../../../assets/tour-kitchen.png'
+import tourVideoThumb from '../../../../assets/tour-video-thumb.jpg'
+import tourLivingRoom from '../../../../assets/tour-living-room.jpg'
+import tourBed from '../../../../assets/tour-bed.jpg'
+import tourKitchen from '../../../../assets/tour-kitchen.jpg'
 import tourDivider from '../../../../assets/icons/tour-divider.svg'
 import playIcon from '../../../../assets/icons/play.svg'
 import arrowDark from '../../../../assets/icons/arrow-right-blue.svg'
@@ -90,12 +90,12 @@ export default function VirtualTour() {
           </div>
 
           <a
-            href="https://my.matterport.com/show/?m=Cxse2vYKxqS"
+            href="https://my.matterport.com/show/?m=86X6dTNxMxq"
             target="_blank"
             rel="noreferrer"
             className="media-frame group flex aspect-[510/689] w-full max-w-[35.875rem] shrink-0 items-center justify-center rounded-xl lg:w-[35.875rem]"
           >
-            <img src={tourVideoThumb} alt="Narrowboat interior virtual tour preview" />
+            <img src={tourVideoThumb} alt="Dolly Daydream virtual tour preview" />
             <img
               src={playIcon}
               alt=""
