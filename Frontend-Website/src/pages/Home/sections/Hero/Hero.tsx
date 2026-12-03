@@ -13,7 +13,10 @@ export default function Hero() {
           className="object-center lg:object-[center_65%]"
         />
       </div>
-      <div className="pointer-events-none absolute inset-0 rounded-3xl bg-[linear-gradient(180deg,rgba(0,0,0,0.18)_0%,rgba(0,0,0,0)_40%,rgba(0,0,0,0.08)_100%)]" />
+      <div
+        className="pointer-events-none absolute inset-0 rounded-3xl bg-[linear-gradient(to_top_right,rgba(0,0,0,0.72)_0%,rgba(0,0,0,0.5)_22%,rgba(0,0,0,0.28)_40%,rgba(0,0,0,0.1)_58%,rgba(0,0,0,0)_78%),linear-gradient(180deg,rgba(0,0,0,0.2)_0%,rgba(0,0,0,0)_28%)]"
+        aria-hidden="true"
+      />
       <Navbar />
 
       <div className="relative z-[5] flex max-w-[45rem] flex-col gap-[30px] overflow-x-hidden short:gap-4">
