@@ -51,16 +51,16 @@ export default function BoatDetailContent({ boat }: BoatDetailContentProps) {
       <div className="flex min-w-0 flex-1 flex-col gap-8">
         <div className="flex flex-col gap-3">
           <h2 className="font-accent text-2xl text-navy-dark">At a glance</h2>
-          <div className="grid grid-cols-2 gap-3 sm:flex sm:gap-4 sm:overflow-x-auto sm:pb-1 lg:flex-wrap lg:overflow-visible">
+          <div className="flex flex-wrap gap-3 sm:gap-4">
             {specChips.map((chip) => (
               <div
                 key={chip.label}
-                className="flex min-w-0 flex-col items-start gap-3 rounded-2xl border border-[#f3f4f6] bg-white p-3 shadow-[0px_10px_40px_-10px_rgba(11,58,88,0.08)] sm:w-[11rem] sm:shrink-0 sm:flex-row sm:items-center sm:gap-4 sm:p-4"
+                className="flex w-fit max-w-full flex-col items-start gap-3 rounded-2xl border border-[#f3f4f6] bg-white p-3 shadow-[0px_10px_40px_-10px_rgba(11,58,88,0.08)] sm:flex-row sm:items-center sm:gap-4 sm:p-4"
               >
                 <img src={chip.icon} alt="" aria-hidden="true" className="size-8 shrink-0 sm:size-10" />
-                <span className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
+                <span className="flex flex-col gap-0.5">
                   <span className="text-xs whitespace-nowrap text-[#6e6e6e]">{chip.label}</span>
-                  <span className="font-body text-base font-bold text-navy-dark">{chip.value}</span>
+                  <span className="font-body text-base font-bold whitespace-nowrap text-navy-dark">{chip.value}</span>
                 </span>
               </div>
             ))}
