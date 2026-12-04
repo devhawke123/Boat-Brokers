@@ -80,7 +80,7 @@ export function toInventoryBoat(listing: ApiBoatListing): InventoryBoat {
     boatId: boat.id,
     code: boat.boatId,
     name: boat.name,
-    type: normalizeBoatType(client.type || boat.boatType),
+    type: normalizeBoatType(client.type || (typeof boat.boatType === 'string' ? boat.boatType : undefined)),
     price: boat.price,
     photos,
     sellerId: String(listing.seller.id),
