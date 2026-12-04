@@ -14,6 +14,7 @@ import type { ApiSale } from '../lib/api'
 import { getStoredAdmin } from '../lib/session'
 import { useSales, invalidateSalesCache } from '../data/useSales'
 import { approvalStatuses } from '../lib/adminOverview'
+import { withExtraSpecGroups } from '../../seller-portal/lib/extraSpecFields'
 import { activeSaleFor, boatSpecificationGroups, canEditListing, canRequestListingChanges, canReviewListing, featuredRefusal, hasListing, listingEditPath, mergeInventoryBoats, publicationStatus, saleMatchesBoat, sellerStageValue, sellerStages, toInventorySeller } from '../lib/inventory'
 import type { Availability, InventoryBoat, InventoryComment, InventoryPhoto, InventorySeller, SellerStage } from '../lib/inventory'
 import type { SaleStage } from '../lib/saleRecords'
@@ -213,7 +214,7 @@ function BoatGallery({ photos, boat, expanded = false, initialActive = 0 }: { ph
 }
 function BoatSpecifications({ details }: { details: Record<string, unknown> }) {
   const additional = completedAdditionalDetails(details.additionalDetails)
-  const groups: [string, [string, string, string?][]][] = [...boatSpecificationGroups, ...(additional.length ? [['Additional details', additional.map((item, index): [string, string] => [`additional-${index}`, item.name])] as [string, [string, string][]]] : [])]
+  const groups: [string, [string, string, string?][]][] = [...withExtraSpecGroups(boatSpecificationGroups), ...(additional.length ? [['Additional details', additional.map((item, index): [string, string] => [`additional-${index}`, item.name])] as [string, [string, string][]]] : [])]
   const values: Record<string, unknown> = { ...details, ...Object.fromEntries(additional.map((item, index) => [`additional-${index}`, item.description])) }
   return <section className="inventory-detail-section"><h3>Specifications</h3><dl className="inventory-specs">{[['builder', 'Hull builder'], ['year', 'Year built'], ['boatType', 'Boat type']].map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{String(values[key] || '') || 'Not provided'}</dd></div>)}</dl>
     <div className="inventory-specification-groups">{groups.map(([title, fields]) => <BoatSpecificationGroup key={title} title={title} fields={fields} data={values} />)}</div>

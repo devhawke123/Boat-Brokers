@@ -387,7 +387,9 @@ export default function SpecificationsForm({
           </FieldRow>
           <FieldRow>
             {field('tv', 'Saloon TV', 'e.g. Saloon 24in Smart TV - By separate negotiation')}
-            {field('saloonOther', 'Saloon other', 'e.g. Multi-fuel stove in saloon')}
+          </FieldRow>
+          <FieldRow>
+            {field('saloonOther', 'Other', 'e.g. Multi-fuel stove in saloon')}
           </FieldRow>
           <FieldRow>
             {field('galleyCooker', 'Galley cooker', 'e.g. Domino 2 ring hob & Thetford eye level oven/grill')}

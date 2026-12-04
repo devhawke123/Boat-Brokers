@@ -81,7 +81,7 @@ export const EXTRA_SPEC_SECTIONS = [
     fields: [
       ['saloonDinette', 'Saloon dinette', 'e.g. Yes - Pullman style'],
       ['tv', 'TV', 'e.g. 24in Smart TV - by separate negotiation'],
-      ['saloonOther', 'Saloon other', 'e.g. Multi-fuel stove in saloon'],
+      ['saloonOther', 'Other', 'e.g. Multi-fuel stove in saloon'],
       ['galleyCooker', 'Galley cooker', 'e.g. 2 ring hob & eye level oven/grill'],
       ['galleyFridgeFreezer', 'Fridge / freezer', 'e.g. 12V undercounter fridge & freezer'],
       ['galleyMicrowave', 'Microwave', 'e.g. Yes - 800W'],

@@ -167,7 +167,7 @@ const SPEC_GROUPS: { title: string; fields: { key: keyof SpecificationsValues; l
       { key: 'saloonSeating', label: 'Saloon seating' },
       { key: 'saloonDinette', label: 'Saloon dinette' },
       { key: 'tv', label: 'Saloon TV' },
-      { key: 'saloonOther', label: 'Saloon other' },
+      { key: 'saloonOther', label: 'Other' },
       { key: 'galleyCooker', label: 'Galley cooker' },
       { key: 'galleyFridgeFreezer', label: 'Galley fridge/freezer' },
       { key: 'galleyMicrowave', label: 'Galley microwave' },
