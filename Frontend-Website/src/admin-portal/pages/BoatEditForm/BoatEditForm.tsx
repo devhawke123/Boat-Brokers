@@ -110,13 +110,13 @@ export default function BoatEditForm(props: BoatEditFormProps) {
     setSellerName(seller.name)
     setValues({
       boatName: boat.name,
-      length: valueOf(boat, 'lengthBeam'),
+      length: valueOf(boat, 'lengthBeam') || valueOf(boat, 'boatLength'),
       berths: valueOf(boat, 'noOfBerths'),
       engine: valueOf(boat, 'engine'),
-      year: valueOf(boat, 'year'),
+      year: valueOf(boat, 'year') || valueOf(boat, 'yearBuilt'),
       stern: valueOf(boat, 'sternType'),
       steel: valueOf(boat, 'steelSpec'),
-      hullBuilder: valueOf(boat, 'hullBuilder'),
+      hullBuilder: valueOf(boat, 'hullBuilder') || valueOf(boat, 'builder'),
       lastService: valueOf(boat, 'lastService'),
       boatSafety: valueOf(boat, 'boatSafety'),
       fitOut: valueOf(boat, 'fitOut'),
@@ -285,7 +285,14 @@ export default function BoatEditForm(props: BoatEditFormProps) {
       for (const [key, value] of Object.entries(values)) {
         if (key === 'price' || key === 'boatName') continue
         if (isCreating && !value.trim()) continue
-        formData.set(BASIC_INFO_TO_BOAT_FIELD[key as keyof BasicInformationValues] ?? key, value.trim())
+        const trimmed = value.trim()
+        const field = BASIC_INFO_TO_BOAT_FIELD[key as keyof BasicInformationValues] ?? key
+        formData.set(field, trimmed)
+        // Keep dual columns in sync so public cards (yearBuilt/builder) and
+        // admin forms (year/hullBuilder) both see the same values.
+        if (key === 'year' && trimmed) formData.set('yearBuilt', trimmed)
+        if (key === 'hullBuilder' && trimmed) formData.set('builder', trimmed)
+        if (key === 'length' && trimmed) formData.set('boatLength', trimmed)
       }
 
       for (const [key, value] of Object.entries(specValues)) {

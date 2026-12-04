@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { useBoatListings, type BoatListing } from '../../../../data/boats'
+import { PUBLIC_BOAT_TYPES, useBoatListings, type BoatListing } from '../../../../data/boats'
 import BoatListingCard from './BoatListingCard'
 import Pagination from './Pagination'
 import RangeSlider from './RangeSlider'
 import { IconChevronDown, IconClose, IconFilter, IconMapPin, IconSearch } from './icons'
 
-const BOAT_TYPES = ['Narrowboats', 'Widebeams', 'Cruisers']
+const BOAT_TYPES = [...PUBLIC_BOAT_TYPES]
 const PRICE_MIN = 0
 const PRICE_MAX = 200_000
 const PRICE_STEP = 1_000
@@ -34,7 +34,9 @@ type Filters = {
 // touches a filter.
 const DEFAULT_FILTERS: Filters = {
   search: '',
-  boatTypes: ['Narrowboats'],
+  // Include every type by default — sellers often pick "Cruiser" / "Narrowboat"
+  // and a Narrowboats-only default hid those approved listings from the public list.
+  boatTypes: [...BOAT_TYPES],
   priceRange: [PRICE_MIN, PRICE_MAX],
   lengthRange: [LENGTH_MIN, LENGTH_MAX],
   sortBy: 'newest',

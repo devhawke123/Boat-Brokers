@@ -1,3 +1,4 @@
+import { normalizeBoatType } from '../../data/boats'
 import type { ApiBoat as CatalogBoat } from '../../lib/api'
 import type { ApiBoatListing, ApiSeller, ListingStatus } from '../../seller-portal/lib/api'
 import { listingFromApi } from '../../seller-portal/lib/listingAdapter'
@@ -79,7 +80,7 @@ export function toInventoryBoat(listing: ApiBoatListing): InventoryBoat {
     boatId: boat.id,
     code: boat.boatId,
     name: boat.name,
-    type: client.type,
+    type: normalizeBoatType(client.type || boat.boatType),
     price: boat.price,
     photos,
     sellerId: String(listing.seller.id),
@@ -149,7 +150,7 @@ export function toInventoryBoatFromCatalog(boat: CatalogBoat, sellers: Inventory
     boatId: boat.id,
     code,
     name: boat.name,
-    type: boat.boatType || 'Boat',
+    type: normalizeBoatType(boat.boatType) || 'Boat',
     price: boat.price,
     photos,
     sellerId: seller.id,
@@ -165,9 +166,10 @@ export function toInventoryBoatFromCatalog(boat: CatalogBoat, sellers: Inventory
       ...emptyDetails,
       overview: boat.overview || '',
       berths: boat.noOfBerths || '',
-      yearBuilt: boat.yearBuilt || boat.year || '',
+      year: boat.yearBuilt || boat.year || '',
       builder: boat.builder || boat.hullBuilder || '',
       length: boat.boatLength || boat.lengthBeam || '',
+      boatType: normalizeBoatType(boat.boatType),
       city: boat.location || '',
     } as WizardData,
     brochureUrl: boat.brochureUrl,

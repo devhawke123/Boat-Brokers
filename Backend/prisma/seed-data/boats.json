@@ -70,7 +70,9 @@
     "boatType": "Narrowboats",
     "brochureUrl": "/uploads/brochures/poppy.pdf",
     "videoUrl": "https://youtu.be/uTUwuHqmfvg",
-    "virtualTourUrl": "https://my.matterport.com/show/?m=7k2562LvHM3"
+    "virtualTourUrl": "https://my.matterport.com/show/?m=7k2562LvHM3",
+    "year": "1977",
+    "boatLength": "48ft"
   },
   {
     "name": "CHRISTABELLA",
@@ -92,7 +94,7 @@
     "batteries": "1 x starter Vetus lead acid & 4 Vetus 120Ah AGM’s",
     "appliances": "Cooker only",
     "ballast": "Engineering bricks",
-    "sternType": "Cruiser",
+    "sternType": "Cruiser Stern",
     "licenseNumber": "TBC",
     "saloonLength": "16ft – including dinette",
     "gearbox": "PRM 125D2",
@@ -151,7 +153,8 @@
     "overview": "Beautifully presented 57ft cruiser stern narrowboat built by S Jackson & Sons and fitted out by Blue Water Boats. Featuring the ever-popular reverse layout, Christabella has been lovingly owned and lived aboard from new, proving herself to be a fantastic liveaboard or leisure boat. Spacious galley with Corian worktops Pullman dinette converting to extra berths Cosy solid fuel stove and Webasto central heating Stylish bathroom with quadrant shower Spacious bedroom with king-size extending bed Perfect for exploring the waterways with family and friends.",
     "boatType": "Narrowboats",
     "brochureUrl": "/uploads/brochures/christabella.pdf",
-    "videoUrl": "https://youtu.be/ancEB8LiHwY"
+    "videoUrl": "https://youtu.be/ancEB8LiHwY",
+    "boatLength": "57ft"
   },
   {
     "name": "sentinel",
@@ -173,7 +176,7 @@
     "batteries": "1 x starter 12V 80Ah + 6 x leisure 6V 225Ah",
     "appliances": "Cooker only",
     "ballast": "Concrete slabs",
-    "sternType": "Trad",
+    "sternType": "Traditional",
     "licenseNumber": "TBC",
     "saloonLength": "14ft 3in",
     "gearbox": "Bolinder",
@@ -232,7 +235,8 @@
     "boatType": "Narrowboats",
     "brochureUrl": "/uploads/brochures/sentinel.pdf",
     "videoUrl": "https://youtu.be/KR9a2rt0Peg?si=DcukoUlIlHQJS8fj",
-    "virtualTourUrl": "https://my.matterport.com/show/?m=Cxse2vYKxqS"
+    "virtualTourUrl": "https://my.matterport.com/show/?m=Cxse2vYKxqS",
+    "boatLength": "70ft"
   },
   {
     "name": "sunflower",
@@ -254,7 +258,7 @@
     "batteries": "1 x starter 110Ah & Lithium 48V LifePO4 600Ah",
     "appliances": "Electric oven/grill with induction hob",
     "ballast": "Concrete slabs & engineering bricks",
-    "sternType": "Semi Cruiser",
+    "sternType": "Semi-Cruiser",
     "licenseNumber": "113578",
     "saloonLength": "10ft 4in including dinette",
     "gearbox": "N/A",
@@ -312,7 +316,8 @@
     "boatType": "Narrowboats",
     "brochureUrl": "/uploads/brochures/sunflower.pdf",
     "videoUrl": "https://youtu.be/2_s3Jv9VDhU",
-    "virtualTourUrl": "https://my.matterport.com/show/?m=4324JT7yPye"
+    "virtualTourUrl": "https://my.matterport.com/show/?m=4324JT7yPye",
+    "boatLength": "62ft"
   },
   {
     "name": "MANDOLIN",
@@ -334,7 +339,7 @@
     "batteries": "1 x starter 110Ah & 5 x leisure 110Ah AGM’s",
     "appliances": "Cooker only",
     "ballast": "Engineering bricks",
-    "sternType": "Trad",
+    "sternType": "Traditional",
     "licenseNumber": "Not reported",
     "saloonLength": "16ft 10in",
     "gearbox": "PRM 260D3",
@@ -395,7 +400,8 @@
     "boatType": "Narrowboats",
     "brochureUrl": "/uploads/brochures/mandolin.pdf",
     "videoUrl": "https://youtu.be/LJXJzp-EoNM?si=IxyVqXWNqpb4dSGR",
-    "virtualTourUrl": "https://my.matterport.com/show/?m=af6otNBma1X"
+    "virtualTourUrl": "https://my.matterport.com/show/?m=af6otNBma1X",
+    "boatLength": "70ft"
   },
   {
     "name": "BERYL",
@@ -417,7 +423,7 @@
     "batteries": "1 x starter 110Ah & 4 x leisure 110Ah",
     "appliances": "Cooker only",
     "ballast": "Concrete slabs",
-    "sternType": "Cruiser",
+    "sternType": "Cruiser Stern",
     "licenseNumber": "Not reported",
     "saloonLength": "11ft 6in including pullman dinette",
     "gearbox": "PRM",
@@ -474,7 +480,8 @@
     "overview": null,
     "boatType": "Narrowboats",
     "videoUrl": "https://youtu.be/sjAkbYZDxhg?si=GVOfG4jb997c8jQG",
-    "virtualTourUrl": "https://my.matterport.com/show/?m=qm2rGrUHFC5"
+    "virtualTourUrl": "https://my.matterport.com/show/?m=qm2rGrUHFC5",
+    "boatLength": "58ft 6in"
   },
   {
     "name": "HAROLD’S WILL",
@@ -496,7 +503,7 @@
     "batteries": "1 x starter 90Ah & 4 x leisure 130Ah",
     "appliances": "Cooker only",
     "ballast": "Engineering bricks",
-    "sternType": "Cruiser",
+    "sternType": "Cruiser Stern",
     "licenseNumber": "TBC",
     "saloonLength": "17ft including L-dinette",
     "gearbox": "PRM 150D2",
@@ -549,7 +556,8 @@
     "bedroomBed": "4ft 6in Ottoman double bed",
     "bedroomDinette": "L-dinette in the saloon",
     "overview": "This boat has been sold, but we can help you find a similar one! Our inventory is constantly updating. Leave your details below, and we’ll notify you when a similar boat becomes available",
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "boatLength": "58ft"
   },
   {
     "name": "MARTIN",
@@ -571,7 +579,7 @@
     "batteries": "1 x starter & 4 x leisure",
     "appliances": "Cooker & Alde boiler",
     "ballast": "Not stated",
-    "sternType": "Semi Trad",
+    "sternType": "Semi-traditional",
     "licenseNumber": "To be confirmed",
     "saloonLength": "8ft 4in",
     "gearbox": "PRM",
@@ -629,7 +637,8 @@
     "overview": null,
     "boatType": "Narrowboats",
     "brochureUrl": "/uploads/brochures/martin.pdf",
-    "virtualTourUrl": "https://my.matterport.com/show/?m=muySnyp82tg"
+    "virtualTourUrl": "https://my.matterport.com/show/?m=muySnyp82tg",
+    "boatLength": "47ft"
   },
   {
     "name": "MISS SASSY LADY",
@@ -651,7 +660,7 @@
     "batteries": "1 x starter & 2 x bowthruster & 6 x leisure",
     "appliances": "Oven/grill & hob",
     "ballast": "Engineering bricks",
-    "sternType": "Semi Trad",
+    "sternType": "Semi-traditional",
     "licenseNumber": "N/A",
     "saloonLength": "17 including a 6ft 3in curved dinette",
     "gearbox": "PRM 150D2",
@@ -712,7 +721,8 @@
     "boatType": "Narrowboats",
     "brochureUrl": "/uploads/brochures/miss-sassy-lady.pdf",
     "videoUrl": "https://youtu.be/P66bbp-Hni4",
-    "virtualTourUrl": "https://my.matterport.com/show/?m=NvBi8iJXWpY"
+    "virtualTourUrl": "https://my.matterport.com/show/?m=NvBi8iJXWpY",
+    "boatLength": "62ft with Josher style bow"
   },
   {
     "name": "MANORBIER",
@@ -734,7 +744,7 @@
     "batteries": "1 x starter & 4 x Victron AGM 130Ah leisure – NEW",
     "appliances": "Hob & oven/grill",
     "ballast": "Engineering bricks",
-    "sternType": "Trad",
+    "sternType": "Traditional",
     "licenseNumber": "783661",
     "saloonLength": "8ft",
     "gearbox": "PRM 150D2",
@@ -788,7 +798,8 @@
     "bedroomDinette": "No",
     "bedroomExtraNotes": "Full height wardrobes. with underbed storage",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "boatLength": "40ft"
   },
   {
     "name": "SS NUTPOT",
@@ -901,7 +912,7 @@
     "lengthBeam": "60ft",
     "noOfBerths": "2 + 2",
     "saloonDinette": "L-shaped dinette",
-    "sternType": "Cruiser",
+    "sternType": "Cruiser Stern",
     "hullBuilder": "Collingwood Boats",
     "lastService": "October 2025",
     "fitOut": "Orchard Marine",
@@ -920,7 +931,10 @@
     "bedroomBed": "4ft fixed double bed",
     "bedroomDinette": "L-shaped in the saloon",
     "overview": "This boat has been sold, but we can help you find a similar one! Our inventory is constantly updating. Leave your details below, and we’ll notify you when a similar boat becomes available",
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "2011",
+    "builder": "Collingwood Boats",
+    "boatLength": "60ft"
   },
   {
     "name": "DANCING QUEEN",
@@ -964,7 +978,7 @@
     "dieselTankCapacity": "300 litres approx.",
     "galvanicIsolator": "TBC",
     "flooring": "LVT",
-    "sternType": "Cruiser",
+    "sternType": "Cruiser Stern",
     "survey": "No",
     "sideDoors": "No",
     "hullBuilder": "Colecraft",
@@ -991,7 +1005,10 @@
     "bedroomBed": "2 x 4ft fixed double beds with underbed storage + one single bed 2ft",
     "bedroomDinette": "N/A",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "2010",
+    "builder": "Colecraft",
+    "boatLength": "70ft"
   },
   {
     "name": "DOLLY DAYDREAM",
@@ -1064,7 +1081,10 @@
     "bedroomDinette": "Pullman between galley & saloon",
     "overview": null,
     "boatType": "Narrowboats",
-    "virtualTourUrl": "https://my.matterport.com/show/?m=86X6dTNxMxq"
+    "virtualTourUrl": "https://my.matterport.com/show/?m=86X6dTNxMxq",
+    "yearBuilt": "2020",
+    "builder": "Aqualine Marine",
+    "boatLength": "60ft"
   },
   {
     "name": "BRENDA",
@@ -1109,7 +1129,7 @@
     "noOfBerths": "4+2",
     "survey": "No",
     "sideDoors": "No",
-    "sternType": "Semi Trad",
+    "sternType": "Semi-traditional",
     "blacking": "November 2023",
     "windows": "Combination of single glazed windows/port holes with glazd roof hatch above galley",
     "hullBuilder": "Amber Boats",
@@ -1133,7 +1153,10 @@
     "bedroomBed": "4ft fixed double bed  Bedroom 2 – 2 x 2ft 3in x 6ft 3in single beds",
     "bedroomDinette": "No",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "2003",
+    "builder": "Amber Boats",
+    "boatLength": "60ft"
   },
   {
     "name": "ELPHABA",
@@ -1176,7 +1199,7 @@
     "dieselTankCapacity": "230 litres",
     "galvanicIsolator": "Yes",
     "flooring": "Karndean flooring",
-    "sternType": "Semi Trad",
+    "sternType": "Semi-traditional",
     "engine": "Barrus Shire 45",
     "survey": "No",
     "sideDoors": "Opposite dinette on starboard side with internally galzed doors",
@@ -1203,7 +1226,10 @@
     "bedroomBed": "5ft kingsize cross bed",
     "bedroomDinette": "N/A",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "2013",
+    "builder": "Aqualine Boats",
+    "boatLength": "70ft"
   },
   {
     "name": "WANDERLUST",
@@ -1246,7 +1272,7 @@
     "dieselTankCapacity": "300 litres",
     "galvanicIsolator": "No",
     "flooring": "Oak hardwood flooring throughout except bedrooms carpeted",
-    "sternType": "Cruiser",
+    "sternType": "Cruiser Stern",
     "survey": "May 2025 – available on request",
     "sideDoors": "Glazed x 2 – saloon to starboard and opposite dinette to porte",
     "hullBuilder": "Burscough Boats",
@@ -1271,7 +1297,10 @@
     "bedroomBed": "4ft 6in double bed",
     "bedroomDinette": "N/A",
     "overview": null,
-    "boatType": "Widebeams"
+    "boatType": "Widebeams",
+    "yearBuilt": "2012",
+    "builder": "Burscough Boats",
+    "boatLength": "68ft"
   },
   {
     "name": "GOOD ENOUGH ROSE",
@@ -1316,7 +1345,7 @@
     "dieselTankCapacity": "230 litres",
     "galvanicIsolator": "No",
     "flooring": "Vinyl floor planking",
-    "sternType": "Trad",
+    "sternType": "Traditional",
     "survey": "No",
     "sideDoors": "Glazed x 2 – saloon to starboard and opposite dinette to porte",
     "hullBuilder": "Reeves",
@@ -1343,7 +1372,10 @@
     "bedroomBed": "5ft fixed kingsize cross bed",
     "bedroomDinette": "Pullman in the saloon",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "2015",
+    "builder": "Reeves",
+    "boatLength": "Narrowboat"
   },
   {
     "name": "LILY",
@@ -1448,7 +1480,7 @@
     "dieselTankCapacity": "capacity unknown",
     "galvanicIsolator": "Yes",
     "flooring": "carpet to saloon & bedroom / Wood laminated to gallety / lino to bathroom",
-    "sternType": "Trad",
+    "sternType": "Traditional",
     "survey": "Yes – February 2025 – available on request",
     "sideDoors": "Yes – opposite cooker",
     "hullBuilder": "Evans & Sons",
@@ -1475,7 +1507,10 @@
     "bedroomBed": "4ft Ottoman double",
     "bedroomDinette": "Mini dinette in saloon/galley",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "1995",
+    "builder": "Evans & Sons",
+    "boatLength": "60ft"
   },
   {
     "name": "POLINA",
@@ -1520,7 +1555,7 @@
     "heatingExtraNotes": "Water gauge",
     "galvanicIsolator": "Yes",
     "flooring": "Carpet to saloon & bedroom + Engineered hardwood floor to galley and bathroom",
-    "sternType": "Semi Cruiser",
+    "sternType": "Semi-Cruiser",
     "engine": "Canaline 42hp",
     "survey": "No",
     "sideDoors": "Yes – Opposite galley",
@@ -1547,7 +1582,10 @@
     "bedroomBed": "4ft 6in double bed",
     "bedroomDinette": "L dinette in the saloon",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "2019",
+    "builder": "Collingwood Boatbuilders",
+    "boatLength": "60ft"
   },
   {
     "name": "LILY MAY",
@@ -1593,7 +1631,7 @@
     "dieselTankCapacity": "182 litres",
     "galvanicIsolator": "Yes",
     "flooring": "Carpet",
-    "sternType": "Semi Trad",
+    "sternType": "Semi-traditional",
     "survey": "2017 – available on request",
     "sideDoors": "Yes – opposite galley",
     "hullBuilder": "Liverpool Boats",
@@ -1621,7 +1659,10 @@
     "bedroomBed": "4ft fixed double bed",
     "bedroomDinette": "Pullman in the saloon",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "2002",
+    "builder": "Liverpool Boats",
+    "boatLength": "55ft"
   },
   {
     "name": "PANNDORA",
@@ -1664,7 +1705,7 @@
     "dieselTankCapacity": "230 litres",
     "galvanicIsolator": "No",
     "flooring": "Engineered oak flooring",
-    "sternType": "Semi Trad",
+    "sternType": "Semi-traditional",
     "survey": "N/A",
     "sideDoors": "No",
     "hullBuilder": "John White",
@@ -1688,7 +1729,10 @@
     "bathroomVanityBasin": "Inset washbasin with vanity cupboard & mirror",
     "bedroomBed": "5ft extending kingsize bed",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "1996",
+    "builder": "John White",
+    "boatLength": "47ft"
   },
   {
     "name": "DOBBLER",
@@ -1761,7 +1805,10 @@
     "bedroomBed": "Bed 1: 4ft 6in double / Bedroom 2: 4ft double",
     "bedroomDinette": "N/A",
     "overview": null,
-    "boatType": "Widebeams"
+    "boatType": "Widebeams",
+    "yearBuilt": "2016",
+    "builder": "Collingwood Boat Builders",
+    "boatLength": "60ft"
   },
   {
     "name": "EDITH MAY",
@@ -1804,7 +1851,7 @@
     "dieselTankCapacity": "2o0 litres",
     "galvanicIsolator": "Yes",
     "flooring": "Engineered oak flooring",
-    "sternType": "Semi Trad",
+    "sternType": "Semi-traditional",
     "survey": "July 2022 – available on request",
     "sideDoors": "Opposite dinette",
     "hullBuilder": "Cauldon Boats",
@@ -1830,7 +1877,10 @@
     "bedroomBed": "4ft fixed double",
     "bedroomDinette": "Pullman in the saloon",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "2015",
+    "builder": "Cauldon Boats",
+    "boatLength": "Narrowboat"
   },
   {
     "name": "PIED BEAUTY",
@@ -1874,7 +1924,7 @@
     "bedroomLength": "8ft in",
     "dieselTankCapacity": "250 litres",
     "flooring": "Wood effect laminate",
-    "sternType": "Trad",
+    "sternType": "Traditional",
     "survey": "No",
     "sideDoors": "Yes – opposite galley",
     "hullBuilder": "Midland Canal Centre",
@@ -1901,7 +1951,10 @@
     "bedroomBed": "4ft fixed double bed",
     "bedroomDinette": "Yes",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "2006",
+    "builder": "Midland Canal Centre",
+    "boatLength": "Narrowboat"
   },
   {
     "name": "CYRENE",
@@ -1944,7 +1997,7 @@
     "dieselTankCapacity": "200 litre",
     "galvanicIsolator": "Yes",
     "flooring": "Engineered oak flooring",
-    "sternType": "Cruiser",
+    "sternType": "Cruiser Stern",
     "survey": "July 2022 – available on request",
     "sideDoors": "Opposite dinette",
     "hullBuilder": "Springer",
@@ -1970,7 +2023,10 @@
     "bedroomBed": "4ft fixed double",
     "bedroomDinette": "Pullman in the saloon",
     "overview": null,
-    "boatType": null
+    "boatType": null,
+    "yearBuilt": "1990",
+    "builder": "Springer",
+    "boatLength": "Narrowboat"
   },
   {
     "name": "HILDA LILY",
@@ -2013,7 +2069,7 @@
     "dieselTankCapacity": "200 litres",
     "galvanicIsolator": "Yes",
     "flooring": "Engineered oak flooring",
-    "sternType": "Semi Trad",
+    "sternType": "Semi-traditional",
     "survey": "July 2022 – available on request",
     "sideDoors": "Opposite dinette",
     "hullBuilder": "Colecraft",
@@ -2039,7 +2095,10 @@
     "bedroomBed": "4ft fixed double",
     "bedroomDinette": "Pullman in the saloon",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "1986",
+    "builder": "Colecraft",
+    "boatLength": "45ft"
   },
   {
     "name": "CLARITA",
@@ -2082,7 +2141,7 @@
     "dieselTankCapacity": "200 litres",
     "galvanicIsolator": "Yes",
     "flooring": "Engineered oak flooring",
-    "sternType": "Cruiser",
+    "sternType": "Cruiser Stern",
     "survey": "July 2022 – available on request",
     "sideDoors": "Opposite dinette",
     "hullBuilder": "Peter Nicholls",
@@ -2108,7 +2167,10 @@
     "bedroomBed": "4ft fixed double",
     "bedroomDinette": "Pullman in the saloon",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "1988",
+    "builder": "Peter Nicholls",
+    "boatLength": "46ft"
   },
   {
     "name": "TEVREDEN",
@@ -2179,7 +2241,10 @@
     "bedroomBed": "Fixed double bed",
     "bedroomDinette": "Yes",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "1999",
+    "builder": "Paul Barber",
+    "boatLength": "62ft"
   },
   {
     "name": "LONG JOHN",
@@ -2220,7 +2285,7 @@
     "noOfBerths": "2 + 4",
     "survey": "October 2023 – available on request",
     "sideDoors": "Yes – opposite galley",
-    "sternType": "Cruiser",
+    "sternType": "Cruiser Stern",
     "blacking": "July 2022",
     "windows": "Single glazed throughout",
     "hullBuilder": "GW Wright",
@@ -2244,7 +2309,10 @@
     "bedroomBed": "Double bed with storage under",
     "bedroomDinette": "Pullman",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "1991",
+    "builder": "GW Wright",
+    "boatLength": "50ft"
   },
   {
     "name": "LUXURY WIDEBEAM & MOORING",
@@ -2315,7 +2383,10 @@
     "bedroomBed": "Bed 1: 4ft 6in double / Bedroom 2: 4ft double",
     "bedroomDinette": "N/A",
     "overview": null,
-    "boatType": "Widebeams"
+    "boatType": "Widebeams",
+    "yearBuilt": "2018",
+    "builder": "Collingwood Boat Builders",
+    "boatLength": "60ft"
   },
   {
     "name": "EGERTON",
@@ -2359,7 +2430,7 @@
     "bedroomLength": "8ft in",
     "dieselTankCapacity": "250 litres",
     "flooring": "Wood effect laminate",
-    "sternType": "Semi Traditional",
+    "sternType": "Semi-traditional",
     "survey": "No",
     "sideDoors": "Yes – opposite galley",
     "hullBuilder": "Amber Boats",
@@ -2386,7 +2457,10 @@
     "bedroomBed": "4ft fixed double bed",
     "bedroomDinette": "Yes",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "2005",
+    "builder": "Amber Boats",
+    "boatLength": "60ft"
   },
   {
     "name": "SERENITY",
@@ -2458,7 +2532,10 @@
     "bedroomBed": "Fixed 4ft x 6ft 3in double",
     "bedroomDinette": "N.A",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "1997",
+    "builder": "GW Wright",
+    "boatLength": "54ft"
   },
   {
     "name": "BETTY BLUE",
@@ -2501,7 +2578,7 @@
     "bedroomLength": "8ft 1in",
     "dieselTankCapacity": "240 litres",
     "flooring": "Wood effect vinyl flooring throughout",
-    "sternType": "Traditional stern",
+    "sternType": "Traditional",
     "survey": "September 2023",
     "sideDoors": "Yes x adjacent to galley",
     "hullBuilder": "Liverpool Boats",
@@ -2529,7 +2606,10 @@
     "bedroomBed": "Fixed double bed",
     "bedroomDinette": "Yes",
     "overview": null,
-    "boatType": "Narrowboats"
+    "boatType": "Narrowboats",
+    "yearBuilt": "2005",
+    "builder": "Liverpool Boats",
+    "boatLength": "45ft"
   },
   {
     "name": "PUFFIN",

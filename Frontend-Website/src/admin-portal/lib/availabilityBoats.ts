@@ -19,7 +19,7 @@ export function availabilityBoatOptions(boats: ApiBoat[]): AvailabilityBoatOptio
       id: boat.id,
       name: boat.name,
       type: boat.boatType || 'Boat',
-      builder: boat.builder ?? null,
+      builder: boat.builder ?? boat.hullBuilder ?? null,
       year: boat.yearBuilt ?? boat.year ?? null,
       price: boat.price,
       image: boat.imageUrl,

@@ -150,7 +150,7 @@ function BasicStep({ data, onChange, showValidation }: StepProps) {
             name="boatType"
             value={data.boatType}
             onChange={onChange}
-            options={['Motor yacht', 'Sailing yacht', 'Cruiser', 'Narrowboat', 'Catamaran', 'Other']}
+            options={['Narrowboats', 'Widebeams', 'Cruisers', 'Other']}
             required
             error={errors.boatType}
           />

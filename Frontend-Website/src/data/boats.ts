@@ -156,17 +156,59 @@ function deriveOverview(boat: ApiBoat): string[] {
     return paragraphs.filter(Boolean)
   }
 
+  const year = clean(boat.yearBuilt) ?? clean(boat.year)
   const builder = clean(boat.builder) ?? clean(boat.hullBuilder)
+  const length = clean(boat.lengthBeam) ?? clean(boat.boatLength)
+  const boatType = normalizeBoatType(boat.boatType)
   const parts = [
     boat.name,
     'is a',
-    clean(boat.yearBuilt) ? `${clean(boat.yearBuilt)}` : null,
-    clean(boat.lengthBeam),
-    clean(boat.sternType),
-    clean(boat.boatType) ?? 'narrowboat',
+    year,
+    length,
+    normalizeSternType(boat.sternType),
+    boatType.toLowerCase().replace(/s$/, '') || 'narrowboat',
     builder ? `built by ${builder}` : null,
   ].filter(Boolean)
   return [`${parts.join(' ')}. Full details are available from the broker on request.`]
+}
+
+export const PUBLIC_BOAT_TYPES = ['Narrowboats', 'Widebeams', 'Cruisers', 'Other'] as const
+
+// Seller/admin historically saved singular or free-text types ("Cruiser",
+// "Narrowboat", "Motor yacht"). Public filters use these canonical labels.
+export function normalizeBoatType(value: string | null | undefined): string {
+  const raw = clean(value)?.toLowerCase()
+  if (!raw) return 'Narrowboats'
+  if (raw.startsWith('narrow')) return 'Narrowboats'
+  if (raw.startsWith('wide')) return 'Widebeams'
+  if (raw.startsWith('cruise')) return 'Cruisers'
+  if (raw === 'other') return 'Other'
+  // Anything else (Motor yacht, Catamaran, …) still needs a filter bucket.
+  return 'Other'
+}
+
+function shorePowerValue(boat: ApiBoat): string | null {
+  const column = clean(boat.landlineSocket)
+  if (column) return column
+  const fromCustom = (boat.customFields ?? []).find((field) => field.label.trim().toLowerCase() === 'shore power')
+  return clean(fromCustom?.value)
+}
+
+function normalizeSternType(value: string | null | undefined): string | null {
+  const stern = clean(value)
+  if (!stern) return null
+  const key = stern.toLowerCase()
+  if (key === 'semi trad' || key === 'semi traditional' || key === 'semi-trad') return 'Semi-traditional'
+  if (key === 'trad' || key === 'traditional stern') return 'Traditional'
+  if (key === 'semi cruiser') return 'Semi-Cruiser'
+  if (key === 'cruiser' || key === 'cruiser stern') return 'Cruiser Stern'
+  return stern
+}
+
+function sternTag(sternType: string | null | undefined): string | null {
+  const stern = normalizeSternType(sternType)
+  if (!stern) return null
+  return /stern$/i.test(stern) ? stern : `${stern} Stern`
 }
 
 export function mapApiBoatToListing(boat: ApiBoat): BoatListing {
@@ -174,7 +216,12 @@ export function mapApiBoatToListing(boat: ApiBoat): BoatListing {
   const images = boat.images.map((img) => img.path).filter((p): p is string => Boolean(p))
   const image = boat.imageUrl ?? images[0] ?? FALLBACK_IMAGE
   const crt = clean(boat.crtNumber)
-  const searchText = [boat.name, boat.builder, boat.hullBuilder, boat.location, boat.overview]
+  const length = clean(boat.lengthBeam) ?? clean(boat.boatLength)
+  const yearBuilt = clean(boat.yearBuilt) ?? clean(boat.year)
+  const builder = clean(boat.builder) ?? clean(boat.hullBuilder)
+  const boatType = normalizeBoatType(boat.boatType)
+  const sternType = normalizeSternType(boat.sternType)
+  const searchText = [boat.name, builder, boat.location, boat.overview, boatType, yearBuilt]
     .filter(Boolean)
     .join(' ')
     .toLowerCase()
@@ -188,38 +235,34 @@ export function mapApiBoatToListing(boat: ApiBoat): BoatListing {
     priceValue: boat.price ?? 0,
     image,
     images: images.length ? images : [image],
-    length: clean(boat.lengthBeam) ?? 'N/A',
-    lengthFeet: parseLengthFeet(boat.lengthBeam),
+    length: length ?? 'N/A',
+    lengthFeet: parseLengthFeet(length),
     berths: clean(boat.noOfBerths) ?? 'N/A',
     berthsCount: parseBerthsCount(boat.noOfBerths),
-    boatType: clean(boat.boatType) ?? 'Narrowboats',
+    boatType,
     searchText,
-    // Admin/basic info often stores the year in `year`; seller/public fields use
-    // `yearBuilt`. Prefer yearBuilt, then fall back so At a glance / cards show it.
-    yearBuilt: clean(boat.yearBuilt) ?? clean(boat.year) ?? 'N/A',
-    builder: clean(boat.builder) ?? clean(boat.hullBuilder) ?? 'N/A',
-    sternType: clean(boat.sternType) ?? 'N/A',
+    yearBuilt: yearBuilt ?? 'N/A',
+    builder: builder ?? 'N/A',
+    sternType: sternType ?? 'N/A',
     // The catalogue doesn't record fuel type; these are canal narrowboats,
     // which are diesel-powered in practice.
     fuel: 'Diesel',
     status,
     detail: {
-      subtitle: [clean(boat.lengthBeam), clean(boat.sternType), clean(boat.boatType) ?? 'Narrowboat']
-        .filter(Boolean)
-        .join(' '),
+      subtitle: [length, sternType, boatType].filter(Boolean).join(' '),
       registration: crt ? `CRT №${crt}` : 'Registration available on request',
-      sternType: clean(boat.sternType) ?? 'N/A',
+      sternType: sternType ?? 'N/A',
       hullThickness: clean(boat.steelSpec) ?? 'N/A',
       engineMake: clean(boat.engine) ?? 'N/A',
       tags: [
-        clean(boat.sternType) ? `${clean(boat.sternType)} Stern` : null,
+        sternTag(sternType),
         clean(boat.recentSurvey) ? 'Recent Survey' : null,
         clean(boat.centralHeating) === 'Yes' ? 'Central Heating' : null,
         clean(boat.bowthruster) === 'Yes' ? 'Bowthruster' : null,
       ].filter((tag): tag is string => Boolean(tag)),
       overview: deriveOverview(boat),
       keySpecs: specs([
-        ['Hull Builder', boat.hullBuilder],
+        ['Hull Builder', boat.hullBuilder ?? boat.builder],
         ['Fit Out', boat.fitOut],
         ['Last Service', boat.lastService],
         ['Blacking', boat.blacking],
@@ -272,7 +315,7 @@ export function mapApiBoatToListing(boat: ApiBoat): BoatListing {
         ['Batteries', boat.batteries],
         ['Lighting', boat.lighting],
         ['Inverter/charger', boat.inverterCharger],
-        ['Landline socket', boat.landlineSocket],
+        ['Landline socket', shorePowerValue(boat)],
         ['Galvanic isolator', boat.galvanicIsolator],
         ['Solar panels', boat.solarPanels],
         ['Notes', boat.electricalExtraNotes],

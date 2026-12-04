@@ -1,3 +1,4 @@
+import { normalizeBoatType } from '../../data/boats'
 import type { ApiBoatListing, ApiListingComment, ApiSeller } from './api'
 import { completedAdditionalDetails, type AdditionalDetail } from './additionalDetails'
 import { EXTRA_SPEC_KEYS, type ExtraSpecKey } from './extraSpecFields'
@@ -167,6 +168,7 @@ const COLUMNS: [WizardKey, string][] = [
 ]
 
 // Wizard fields with no Boat column ride along as fixed-label custom fields.
+// Shore power used to live here; keep the label so older listings still load.
 const CUSTOM_FIELD_LABELS: Partial<Record<WizardKey, string>> = {
   ownershipHistory: 'Ownership history',
   hullMaintenance: 'Hull maintenance',
@@ -225,9 +227,14 @@ export function listingFromApi(listing: ApiBoatListing): ClientListing {
   for (const [key, column] of COLUMNS) {
     if (!details[key] && key !== 'additionalDetails') (details as Record<string, unknown>)[key] = text(boat[column])
   }
-  const lengthBeam = parseLengthBeam(text(boat.lengthBeam))
+  // Prefer the composed lengthBeam string when boatLength alone is empty.
+  const lengthBeam = parseLengthBeam(text(boat.lengthBeam) || text(boat.boatLength))
   details.length ||= lengthBeam.length
-  details.beam = lengthBeam.beam
+  details.beam ||= lengthBeam.beam
+  details.boatType = normalizeBoatType(details.boatType || text(boat.boatType))
+  // Wizard "Shore power" and extra-spec "Landline socket" share one Boat column.
+  details.shorePower ||= details.landlineSocket || text(boat.landlineSocket)
+  details.landlineSocket ||= details.shorePower
   details.boatName = boat.name
   details.askingPrice = text(boat.price)
   details.brochureName = boat.brochureUrl ? 'Boat brochure (PDF)' : ''
@@ -310,10 +317,18 @@ export function boatFormData({ data, photos, brochure, sellerId, editing }: Boat
   form.set('name', data.boatName.trim())
   const price = parsePrice(data.askingPrice)
   put('price', price === null ? '' : String(price))
-  for (const [key, column] of COLUMNS) put(column, String(data[key]).trim())
+  for (const [key, column] of COLUMNS) {
+    const raw = String(data[key]).trim()
+    const value = key === 'boatType' ? normalizeBoatType(raw) : raw
+    put(column, value)
+  }
   put('lengthBeam', composeLengthBeam(data.length.trim(), data.beam.trim()))
+  // Prefer the dedicated landlineSocket extra field; fall back to Shore power.
+  put('landlineSocket', data.landlineSocket.trim() || data.shorePower.trim())
 
   const fixed = (Object.entries(CUSTOM_FIELD_LABELS) as [WizardKey, string][])
+    // Shore power now persists on landlineSocket — skip duplicating it as custom.
+    .filter(([key]) => key !== 'shorePower')
     .map(([key, label]) => ({ label, value: String(data[key]).trim() }))
     .filter((field) => field.value)
   const extra = completedAdditionalDetails(data.additionalDetails).map((item) => ({ label: item.name, value: item.description }))
