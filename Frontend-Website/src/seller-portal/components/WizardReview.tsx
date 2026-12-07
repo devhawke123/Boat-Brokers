@@ -4,7 +4,7 @@ import { ChevronDown, FileText, ImagePlus, Pencil } from 'lucide-react'
 import { EASE, quick, textActionVariants } from '../lib/motion'
 import { completedAdditionalDetails } from '../lib/additionalDetails'
 import { withExtraSpecGroups } from '../lib/extraSpecFields'
-import type { ClientPhoto, WizardData } from '../lib/listingAdapter'
+import { displayWithUnit, type ClientPhoto, type WizardData } from '../lib/listingAdapter'
 
 type FieldSpec = [key: Exclude<keyof WizardData, 'additionalDetails'>, label: string, unit?: string]
 
@@ -111,8 +111,7 @@ function Values({ fields, data }: { fields: FieldSpec[]; data: WizardData }) {
           <div key={key} className="min-w-0">
             <dt className="text-[11px] text-sp-body">{label}</dt>
             <dd className="mt-1 break-words whitespace-pre-line text-[13px] leading-6 text-sp-brand-deep">
-              {data[key]}
-              {unit ? ` ${unit}` : ''}
+              {displayWithUnit(String(data[key]), unit)}
             </dd>
           </div>
         ))}

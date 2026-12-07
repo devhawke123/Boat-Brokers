@@ -2,12 +2,13 @@ import { useContext, useEffect, useRef, useState, type Dispatch, type DragEvent,
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, CloudUpload, Expand, FileText, ImagePlus, Info, Menu, Save, X } from 'lucide-react'
-import { Field, RadioCards, SectionCard, SelectField, TextAreaField, ValidationMessage } from '../components/WizardFields'
+import { FeetInchesField, Field, RadioCards, SectionCard, SelectField, TextAreaField, ValidationMessage } from '../components/WizardFields'
 import ToastNotice, { type Notice } from '../components/ToastNotice'
 import AdditionalDetailsFields from '../components/AdditionalDetailsFields'
 import { getAdditionalDetails, hasIncompleteAdditionalDetails, type AdditionalDetail } from '../lib/additionalDetails'
 import { initialData, type ClientListing, type ClientPhoto, type WizardData } from '../lib/listingAdapter'
 import { EXTRA_SPEC_SECTIONS } from '../lib/extraSpecFields'
+import { isFeetInchesKey } from '../lib/listingAdapter'
 import { useListings } from '../context/useListings'
 import { EASE } from '../lib/motion'
 import WizardReview from '../components/WizardReview'
@@ -159,15 +160,13 @@ function BasicStep({ data, onChange, showValidation }: StepProps) {
       </SectionCard>
       <SectionCard number="02" title="At a glance" description="The key figures buyers look for when browsing.">
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field
+          <FeetInchesField
             label="Length"
             name="length"
             value={data.length}
             onChange={onChange}
-            placeholder="e.g. 78"
-            type="number"
-            min="0"
-            suffix="ft"
+            feetPlaceholder="e.g. 58"
+            inchesPlaceholder="6"
           />
           <Field
             label="Asking price"
@@ -301,25 +300,38 @@ function SpecificationStep({
           description="Add measurements as accurately as you can. Buyers can always ask for more detail."
         >
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field
+            <FeetInchesField
               label="Length overall"
               name="length"
               value={data.length}
               onChange={onChange}
-              placeholder="e.g. 78"
-              suffix="ft"
-              type="number"
+              feetPlaceholder="e.g. 58"
+              inchesPlaceholder="6"
             />
-            <Field label="Beam" name="beam" value={data.beam} onChange={onChange} placeholder="e.g. 16" suffix="ft" type="number" />
-            <Field label="Draft" name="draft" value={data.draft} onChange={onChange} placeholder="e.g. 3.2" suffix="ft" type="number" />
-            <Field
+            <FeetInchesField
+              label="Beam"
+              name="beam"
+              value={data.beam}
+              onChange={onChange}
+              feetPlaceholder="e.g. 6"
+              inchesPlaceholder="10"
+              hint="Narrowboats are typically 6ft 10in; widebeams often 10ft 6in."
+            />
+            <FeetInchesField
+              label="Draft"
+              name="draft"
+              value={data.draft}
+              onChange={onChange}
+              feetPlaceholder="e.g. 2"
+              inchesPlaceholder="0"
+            />
+            <FeetInchesField
               label="Internal headroom"
               name="internalHeadroom"
               value={data.internalHeadroom}
               onChange={onChange}
-              placeholder="e.g. 6.5"
-              suffix="ft"
-              type="number"
+              feetPlaceholder="e.g. 6"
+              inchesPlaceholder="4"
             />
             <SelectField label="Stern type" name="sternType" value={data.sternType} onChange={onChange} options={STERN_OPTIONS} />
             <Field
@@ -333,23 +345,21 @@ function SpecificationStep({
         </SectionCard>
         <SectionCard number="02" title="Living spaces" description="A sense of proportion helps buyers understand the layout.">
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field
+            <FeetInchesField
               label="Saloon length"
               name="saloonLength"
               value={data.saloonLength}
               onChange={onChange}
-              placeholder="e.g. 18"
-              suffix="ft"
-              type="number"
+              feetPlaceholder="e.g. 16"
+              inchesPlaceholder="0"
             />
-            <Field
+            <FeetInchesField
               label="Galley length"
               name="galleyLength"
               value={data.galleyLength}
               onChange={onChange}
-              placeholder="e.g. 10"
-              suffix="ft"
-              type="number"
+              feetPlaceholder="e.g. 10"
+              inchesPlaceholder="1"
             />
           </div>
         </SectionCard>
@@ -488,6 +498,8 @@ function SpecificationStep({
               {group.fields.map(([name, label, placeholder, multiline]) =>
                 multiline ? (
                   <TextAreaField key={name} label={label} name={name} value={data[name]} onChange={onChange} placeholder={placeholder} className="sm:col-span-2" rows={3} />
+                ) : isFeetInchesKey(name) ? (
+                  <FeetInchesField key={name} label={label} name={name} value={data[name]} onChange={onChange} />
                 ) : (
                   <Field key={name} label={label} name={name} value={data[name]} onChange={onChange} placeholder={placeholder} />
                 ),

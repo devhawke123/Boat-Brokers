@@ -184,17 +184,106 @@ function text(value: unknown): string {
   return value === null || value === undefined ? '' : String(value)
 }
 
-// lengthBeam is one free-text column ("60 ft × 6.8 ft"); the wizard edits
+// Imperial measure helpers — canal beams are often "6ft 10in", not a bare number.
+export function parseFeetInches(value: string): { feet: string; inches: string } {
+  const cleaned = value.trim().replace(/,/g, '')
+  if (!cleaned) return { feet: '', inches: '' }
+  const inchesOnly = cleaned.match(/^(\d+(?:\.\d+)?)\s*(?:in|inch|inches|"|″)$/i)
+  if (inchesOnly) {
+    const total = Number(inchesOnly[1])
+    if (!Number.isFinite(total)) return { feet: '', inches: '' }
+    const feet = Math.floor(total / 12)
+    const inches = Math.round((total % 12) * 10) / 10
+    return { feet: String(feet), inches: String(inches) }
+  }
+  const match = cleaned.match(
+    /^(\d+(?:\.\d+)?)\s*(?:ft|feet|foot|'|′)?(?:\s+(\d+(?:\.\d+)?)\s*(?:in|inch|inches|"|″)?)?$/i,
+  )
+  if (!match) {
+    const num = cleaned.match(/(\d+(?:\.\d+)?)/)
+    return { feet: num?.[1] ?? '', inches: '' }
+  }
+  return { feet: match[1] ?? '', inches: match[2] ?? '' }
+}
+
+export function formatFeetInches(feet: string, inches: string): string {
+  const f = feet.trim()
+  const i = inches.trim()
+  if (!f && !i) return ''
+  if (!i || Number(i) === 0) return f ? `${f} ft` : ''
+  return `${f || '0'} ft ${i} in`
+}
+
+// Pretty imperial for review/detail views: "6 ft 10 in" as one value.
+export function displayFeetInches(value: string): string {
+  const trimmed = value.trim()
+  if (!trimmed) return ''
+  if (!/ft|in|'|"|′|″|\d/i.test(trimmed)) return trimmed
+  const parsed = parseFeetInches(trimmed)
+  if (!parsed.feet && !parsed.inches) return trimmed
+  return formatFeetInches(parsed.feet, parsed.inches) || trimmed
+}
+
+// Skip appending a unit when the value already carries imperial text ("6 ft 10 in").
+export function displayWithUnit(value: string, unit?: string): string {
+  const trimmed = value.trim()
+  if (!trimmed) return ''
+  if (unit === 'ft' || /ft|in|'|"|′|″/i.test(trimmed)) {
+    const pretty = displayFeetInches(trimmed)
+    if (pretty) return pretty
+  }
+  if (!unit) return trimmed
+  if (new RegExp(`\\b${unit}\\b`, 'i').test(trimmed)) return trimmed
+  return `${trimmed} ${unit}`
+}
+
+function measureLabel(value: string) {
+  const trimmed = value.trim()
+  if (!trimmed) return ''
+  if (/ft|in|'|"|′|″/i.test(trimmed)) return displayFeetInches(trimmed) || trimmed.replace(/\s+/g, ' ')
+  return `${trimmed} ft`
+}
+
+// lengthBeam is one free-text column ("60ft × 6ft 10in"); the wizard edits
 // length and beam separately.
 function composeLengthBeam(length: string, beam: string) {
-  if (!length && !beam) return ''
-  if (!beam) return `${length} ft`
-  return `${length || '?'} ft × ${beam} ft`
+  const lengthLabel = measureLabel(length)
+  const beamLabel = measureLabel(beam)
+  if (!lengthLabel && !beamLabel) return ''
+  if (!beamLabel) return lengthLabel
+  if (!lengthLabel) return beamLabel
+  return `${lengthLabel} × ${beamLabel}`
+}
+
+function toImperialMeasure(part: string) {
+  const parsed = parseFeetInches(part)
+  return formatFeetInches(parsed.feet, parsed.inches)
 }
 
 function parseLengthBeam(value: string) {
-  const [length = '', beam = ''] = value.split(/[x×]/i).map((part) => part.match(/[\d.]+/)?.[0] ?? '')
-  return { length, beam }
+  const parts = value.split(/\s*[x×]\s*/i).map((part) => part.trim()).filter(Boolean)
+  if (parts.length >= 2) {
+    return { length: toImperialMeasure(parts[0] ?? ''), beam: toImperialMeasure(parts[1] ?? '') }
+  }
+  return { length: toImperialMeasure(parts[0] ?? ''), beam: '' }
+}
+
+// Dimension keys edited as split ft/in controls in the wizard and admin forms.
+export const FEET_INCHES_KEYS = [
+  'length',
+  'beam',
+  'draft',
+  'internalHeadroom',
+  'saloonLength',
+  'galleyLength',
+  'bathroomLength',
+  'bedroomLength',
+] as const
+
+export type FeetInchesKey = (typeof FEET_INCHES_KEYS)[number]
+
+export function isFeetInchesKey(key: string): key is FeetInchesKey {
+  return (FEET_INCHES_KEYS as readonly string[]).includes(key)
 }
 
 function flattenComments(comments: ApiListingComment[], listingId: string): ClientComment[] {
@@ -319,10 +408,24 @@ export function boatFormData({ data, photos, brochure, sellerId, editing }: Boat
   put('price', price === null ? '' : String(price))
   for (const [key, column] of COLUMNS) {
     const raw = String(data[key]).trim()
-    const value = key === 'boatType' ? normalizeBoatType(raw) : raw
+    let value = key === 'boatType' ? normalizeBoatType(raw) : raw
+    if (isFeetInchesKey(key) && value) {
+      const parsed = parseFeetInches(value)
+      value = formatFeetInches(parsed.feet, parsed.inches)
+    }
     put(column, value)
   }
-  put('lengthBeam', composeLengthBeam(data.length.trim(), data.beam.trim()))
+  {
+    const lengthParsed = parseFeetInches(data.length.trim())
+    const beamParsed = parseFeetInches(data.beam.trim())
+    put(
+      'lengthBeam',
+      composeLengthBeam(
+        formatFeetInches(lengthParsed.feet, lengthParsed.inches),
+        formatFeetInches(beamParsed.feet, beamParsed.inches),
+      ),
+    )
+  }
   // Prefer the dedicated landlineSocket extra field; fall back to Shore power.
   put('landlineSocket', data.landlineSocket.trim() || data.shorePower.trim())
 

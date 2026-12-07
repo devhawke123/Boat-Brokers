@@ -66,11 +66,16 @@ export async function createSellerHandler(req: Request, res: Response) {
   const existing = await findSellerByEmail(parsed.data.email);
   if (existing) return res.status(409).json({ error: "Email already in use" });
 
+  const plainPassword = parsed.data.password;
   const seller = await createSeller({
     ...parsed.data,
-    password: hashPassword(parsed.data.password),
+    password: hashPassword(plainPassword),
   });
-  await sendSellerWelcomeEmail({ to: seller.email, sellerName: seller.name });
+  await sendSellerWelcomeEmail({
+    to: seller.email,
+    sellerName: seller.name,
+    password: plainPassword,
+  });
   res.status(201).json(serializeSeller(seller));
 }
 

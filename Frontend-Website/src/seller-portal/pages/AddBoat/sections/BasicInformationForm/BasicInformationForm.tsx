@@ -1,4 +1,5 @@
 import { FieldRow, SelectField, TextField, TextareaField } from '../../../../components/FormField/FormField'
+import { FeetInchesField } from '../../../../components/WizardFields'
 
 export type BasicInformationValues = {
   boatName: string
@@ -136,12 +137,13 @@ export default function BasicInformationForm({ values, onChange }: BasicInformat
           value={values.steel}
           onChange={(v) => onChange('steel', v)}
         />
-        <TextField
+        <FeetInchesField
           label="Length"
-          placeholder="e.g. 70ft"
-          suffix="ft"
+          name="length"
           value={values.length}
-          onChange={(v) => onChange('length', v)}
+          onChange={(event) => onChange('length', event.target.value)}
+          feetPlaceholder="e.g. 58"
+          inchesPlaceholder="6"
         />
       </FieldRow>
 

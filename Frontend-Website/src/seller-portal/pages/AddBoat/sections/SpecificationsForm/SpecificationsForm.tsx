@@ -1,5 +1,7 @@
 import { FieldRow, TextField } from '../../../../components/FormField/FormField'
+import { FeetInchesField } from '../../../../components/WizardFields'
 import AdditionalFieldsForm, { type AdditionalFieldsValues } from '../AdditionalFieldsForm/AdditionalFieldsForm'
+
 import addFieldIcon from '../../../../assets/AddBoat/add-field-icon.svg'
 import historyIcon from '../../../../assets/AddBoat/spec-tabs/history.svg'
 import dimensionsIcon from '../../../../assets/AddBoat/spec-tabs/dimensions.svg'
@@ -226,6 +228,19 @@ export default function SpecificationsForm({
     return <TextField label={label} placeholder={placeholder} value={values[key]} onChange={(v) => onChange(key, v)} />
   }
 
+  function feetInches(key: keyof SpecificationsValues, label: string, feetPlaceholder: string, inchesPlaceholder = '0') {
+    return (
+      <FeetInchesField
+        label={label}
+        name={key}
+        value={values[key]}
+        onChange={(event) => onChange(key, event.target.value)}
+        feetPlaceholder={feetPlaceholder}
+        inchesPlaceholder={inchesPlaceholder}
+      />
+    )
+  }
+
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
@@ -278,18 +293,18 @@ export default function SpecificationsForm({
         <div className="flex flex-col gap-6">
           <FieldRow>
             {field('boatLength', 'Boat length/beam', 'e.g. 57ft x 6ft 10in')}
-            {field('galleyLength', 'Galley', 'e.g. 10ft 1in')}
+            {feetInches('galleyLength', 'Galley', 'e.g. 10', '1')}
           </FieldRow>
           <FieldRow>
-            {field('draft', 'Draft', 'e.g. 24in')}
-            {field('bathroomLength', 'Bathroom', 'e.g. 6ft 1in')}
+            {feetInches('draft', 'Draft', 'e.g. 2', '0')}
+            {feetInches('bathroomLength', 'Bathroom', 'e.g. 6', '1')}
           </FieldRow>
           <FieldRow>
-            {field('internalHeadroom', 'Internal headroom (centre)', 'e.g. 6ft 4in (centre)')}
-            {field('bedroomLength', 'Bedroom', 'e.g. 10ft')}
+            {feetInches('internalHeadroom', 'Internal headroom (centre)', 'e.g. 6', '4')}
+            {feetInches('bedroomLength', 'Bedroom', 'e.g. 10', '0')}
           </FieldRow>
           <FieldRow>
-            {field('saloonLength', 'Saloon', 'e.g. 16ft - including dinette')}
+            {feetInches('saloonLength', 'Saloon', 'e.g. 16', '0')}
             {field('dimensionsOther', 'Other', 'e.g. Beam 6ft 10in')}
           </FieldRow>
         </div>

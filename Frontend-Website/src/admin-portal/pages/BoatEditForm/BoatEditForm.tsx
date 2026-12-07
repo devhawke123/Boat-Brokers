@@ -110,7 +110,11 @@ export default function BoatEditForm(props: BoatEditFormProps) {
     setSellerName(seller.name)
     setValues({
       boatName: boat.name,
-      length: valueOf(boat, 'lengthBeam') || valueOf(boat, 'boatLength'),
+      length: (() => {
+        const combined = valueOf(boat, 'lengthBeam') || valueOf(boat, 'boatLength')
+        const lengthPart = combined.split(/\s*[x×]\s*/i)[0]?.trim() || combined
+        return lengthPart
+      })(),
       berths: valueOf(boat, 'noOfBerths'),
       engine: valueOf(boat, 'engine'),
       year: valueOf(boat, 'year') || valueOf(boat, 'yearBuilt'),

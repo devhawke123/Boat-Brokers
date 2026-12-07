@@ -31,7 +31,7 @@ import {
   X,
 } from 'lucide-react'
 import { useListings } from '../context/useListings'
-import type { ClientListing, TextKey, WizardData } from '../lib/listingAdapter'
+import { displayWithUnit, type ClientListing, type TextKey, type WizardData } from '../lib/listingAdapter'
 import type { Notice } from '../components/ToastNotice'
 import { directionalArrowVariants, EASE, inventoryMotion } from '../lib/motion'
 import { completedAdditionalDetails } from '../lib/additionalDetails'
@@ -363,7 +363,7 @@ function SpecificationGroup({
                   <dd
                     className={`mt-1 break-words whitespace-pre-line text-xs leading-6 ${hasValue(data[key]) ? 'font-medium text-sp-brand-deep' : 'text-[#718694]'}`}
                   >
-                    {hasValue(data[key]) ? `${data[key]}${unit ? ` ${unit}` : ''}` : 'Not provided'}
+                    {hasValue(data[key]) ? displayWithUnit(String(data[key]), unit) : 'Not provided'}
                   </dd>
                 </div>
               ))}

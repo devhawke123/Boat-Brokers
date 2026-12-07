@@ -322,30 +322,62 @@ We look forward to seeing you!
 
 // Simple welcome after seller signup. Fire-and-forget safe: failures are
 // logged, never thrown, so signup still succeeds if email delivery is down.
-export async function sendSellerWelcomeEmail(params: { to: string; sellerName: string }) {
-  const { to, sellerName } = params;
+// When `password` is provided (admin/public create), include it so the seller
+// can sign in without a separate handoff.
+export async function sendSellerWelcomeEmail(params: {
+  to: string
+  sellerName: string
+  password?: string
+}) {
+  const { to, sellerName, password } = params;
   const firstName = sellerName.trim().split(/\s+/)[0] || sellerName;
   const dashboardUrl = `${CLIENT_ORIGIN}/seller-portal/dashboard`;
+  const loginUrl = `${CLIENT_ORIGIN}/seller-portal/login`;
+  const passwordBlockHtml = password
+    ? `
+          <p style="font-size:15px; line-height:24px; color:#374151; margin:0 0 12px; font-family: Arial, sans-serif;">
+            Sign in with this email address and the password below:
+          </p>
+          <p style="font-size:15px; line-height:24px; color:#111827; margin:0 0 20px; font-family: Consolas, Monaco, monospace; background:#f3f4f6; padding:12px 16px; border-radius:8px;">
+            ${escapeHtml(password)}
+          </p>
+          <p style="font-size:13px; line-height:20px; color:#6b7280; margin:0 0 28px; font-family: Arial, sans-serif;">
+            For your security, change this password after you first sign in.
+          </p>`
+    : `
+          <p style="font-size:15px; line-height:24px; color:#374151; margin:0 0 28px; font-family: Arial, sans-serif;">
+            You can now list your boat and track its progress from your dashboard.
+          </p>`;
+  const passwordBlockText = password
+    ? `Sign in with this email address and the password below:
+
+${password}
+
+For your security, change this password after you first sign in.
+
+Login: ${loginUrl}
+`
+    : `You can now list your boat and track its progress from your dashboard.
+`;
 
   const html = renderEmailShell({
     eyebrow: "Welcome",
     heading: `Welcome aboard, ${escapeHtml(firstName)}!`,
     bodyHtml: `
           <p style="font-size:15px; line-height:24px; color:#374151; margin:0 0 20px; font-family: Arial, sans-serif;">
-            Thanks for creating your seller account with The Boat Brokers.
+            Your seller account with The Boat Brokers has been created.
           </p>
-          <p style="font-size:15px; line-height:24px; color:#374151; margin:0 0 28px; font-family: Arial, sans-serif;">
-            You can now list your boat and track its progress from your dashboard.
-          </p>`,
-    ctaLabel: "Go to My Dashboard",
-    ctaUrl: dashboardUrl,
+          ${passwordBlockHtml}`,
+    ctaLabel: password ? "Sign in to seller portal" : "Go to My Dashboard",
+    ctaUrl: password ? loginUrl : dashboardUrl,
   });
 
   const text = `Welcome aboard, ${firstName}!
 
-Thanks for creating your seller account with The Boat Brokers. You can now list your boat and track its progress from your dashboard.
+Your seller account with The Boat Brokers has been created.
 
-${dashboardUrl}
+${passwordBlockText}
+${password ? loginUrl : dashboardUrl}
 
 - The Boat Brokers`;
 

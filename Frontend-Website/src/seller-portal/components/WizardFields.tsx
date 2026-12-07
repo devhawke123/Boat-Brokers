@@ -6,10 +6,15 @@ import { EASE } from '../lib/motion'
 import { FLOATING_SURFACE_GAP_PX } from '../lib/layout'
 
 import { WizardThemeContext } from '../context/WizardTheme'
+import { formatFeetInches, parseFeetInches } from '../lib/listingAdapter'
 
 const inputBaseClass =
   'wizard-input w-full rounded-[8px] border border-sp-hairline bg-white font-medium text-sp-ink outline-none placeholder:font-normal placeholder:text-[#8797a1] focus:border-[#428eb0] focus:ring-[3px] focus:ring-[#dceef5]'
 const inputClass = `${inputBaseClass} min-h-11 px-3.5 py-2.5 text-[14px]`
+const splitShellClass =
+  'flex min-h-11 w-full items-center gap-1.5 rounded-[8px] border border-sp-hairline bg-white px-3 py-1.5 focus-within:border-[#428eb0] focus-within:ring-[3px] focus-within:ring-[#dceef5]'
+const splitPartClass =
+  'min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] font-medium tabular-nums text-sp-ink outline-none placeholder:font-normal placeholder:text-[#8797a1]'
 
 export function ValidationMessage({ id, children }: { id: string; children: ReactNode }) {
   const reducedMotion = useReducedMotion()
@@ -135,6 +140,108 @@ export function Field({
         </span>
       )}
     </label>
+  )
+}
+
+type FeetInchesFieldProps = {
+  label: string
+  name: string
+  value: string
+  onChange: (event: { target: { name: string; value: string } }) => void
+  required?: boolean
+  error?: string
+  hint?: string
+  className?: string
+  feetPlaceholder?: string
+  inchesPlaceholder?: string
+}
+
+// One visual field: [ 6 ] ft [ 10 ] in — stores "6 ft 10 in".
+export function FeetInchesField({
+  label,
+  name,
+  value,
+  onChange,
+  required,
+  error,
+  hint,
+  className = '',
+  feetPlaceholder = 'e.g. 6',
+  inchesPlaceholder = '10',
+}: FeetInchesFieldProps) {
+  const messageId = useId()
+  const { feet, inches } = parseFeetInches(value)
+  const inchesInvalid = inches !== '' && (Number(inches) < 0 || Number(inches) >= 12)
+  const invalid = Boolean(error || inchesInvalid)
+
+  function emit(nextFeet: string, nextInches: string) {
+    onChange({ target: { name, value: formatFeetInches(nextFeet, nextInches) } })
+  }
+
+  function onFeetChange(event: ChangeEvent<HTMLInputElement>) {
+    const next = event.target.value
+    if (!/^\d*\.?\d*$/.test(next)) return
+    emit(next, inches)
+  }
+
+  function onInchesChange(event: ChangeEvent<HTMLInputElement>) {
+    const next = event.target.value
+    if (!/^\d*\.?\d*$/.test(next)) return
+    // Allow typing while composing; clamp only when clearly over range.
+    if (next !== '' && Number(next) >= 12) return
+    emit(feet, next)
+  }
+
+  return (
+    <div className={`wizard-field block min-w-0 ${className}`}>
+      <span className="mb-1 block text-[14px] font-bold text-[#425a69]">
+        {label}
+        {required && (
+          <span className="ml-1 text-[#ac5c42]" aria-label="required">
+            *
+          </span>
+        )}
+      </span>
+      <div
+        className={`${splitShellClass} ${invalid ? 'border-[#ff1e1e]' : ''}`}
+        aria-invalid={invalid || undefined}
+        aria-describedby={error || hint || inchesInvalid ? messageId : undefined}
+      >
+        <label className="flex min-w-0 flex-[1.2] items-center gap-1.5">
+          <span className="sr-only">{label} feet</span>
+          <input
+            className={splitPartClass}
+            name={`${name}Feet`}
+            value={feet}
+            onChange={onFeetChange}
+            placeholder={feetPlaceholder}
+            inputMode="decimal"
+            aria-invalid={error ? true : undefined}
+          />
+          <span className="shrink-0 text-[12px] font-semibold text-[#718694]">ft</span>
+        </label>
+        <span className="h-5 w-px shrink-0 bg-sp-hairline" aria-hidden="true" />
+        <label className="flex min-w-0 flex-1 items-center gap-1.5">
+          <span className="sr-only">{label} inches</span>
+          <input
+            className={splitPartClass}
+            name={`${name}Inches`}
+            value={inches}
+            onChange={onInchesChange}
+            placeholder={inchesPlaceholder}
+            inputMode="decimal"
+            aria-invalid={inchesInvalid || undefined}
+          />
+          <span className="shrink-0 text-[12px] font-semibold text-[#718694]">in</span>
+        </label>
+      </div>
+      <ValidationMessage id={messageId}>{error || (inchesInvalid ? 'Inches must be between 0 and 11.' : null)}</ValidationMessage>
+      {!error && !inchesInvalid && hint && (
+        <span id={messageId} className="mt-1.5 block text-[11px] leading-4 text-[#718694]">
+          {hint}
+        </span>
+      )}
+    </div>
   )
 }
 
