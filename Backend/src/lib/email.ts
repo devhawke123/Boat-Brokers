@@ -443,6 +443,51 @@ ${loginUrl}
   }
 }
 
+// Admin counterpart of the seller notice above, sent after an admin changes
+// their own password from Profile settings.
+export async function sendAdminPasswordChangedEmail(params: { to: string; adminName: string }) {
+  const { to, adminName } = params
+  const firstName = adminName.trim().split(/\s+/)[0] || adminName
+  const loginUrl = `${CLIENT_ORIGIN}/admin-portal/login`
+
+  const html = renderEmailShell({
+    eyebrow: "Security Notice",
+    heading: `Your password was changed, ${escapeHtml(firstName)}`,
+    bodyHtml: `
+          <p style="font-size:15px; line-height:24px; color:#374151; margin:0 0 20px; font-family: Arial, sans-serif;">
+            This is a quick acknowledgement that the password for your The Boat Brokers admin account was just changed from Profile settings.
+          </p>
+          <p style="font-size:15px; line-height:24px; color:#374151; margin:0 0 28px; font-family: Arial, sans-serif;">
+            If you expected this, you can ignore this email. If you didn&rsquo;t, reset your password and check who has access to the admin portal right away.
+          </p>`,
+    ctaLabel: "Go to admin sign in",
+    ctaUrl: loginUrl,
+  })
+
+  const text = `Your password was changed, ${firstName}
+
+This is a quick acknowledgement that the password for your The Boat Brokers admin account was just changed from Profile settings.
+
+If you expected this, you can ignore this email. If you didn't, reset your password and check who has access to the admin portal right away.
+
+${loginUrl}
+
+- The Boat Brokers`
+
+  try {
+    const response = await resend.emails.send({
+      from: `The Boat Brokers <${FROM_EMAIL}>`,
+      to,
+      subject: "Your admin password was changed",
+      html,
+      text,
+    })
+    if (response.error) console.error("Resend API Error sending admin-password-changed email:", response.error)
+  } catch (err) {
+    console.error("Exception sending admin-password-changed email:", err)
+  }
+}
+
 // Password-reset link for seller portal. Fire-and-forget safe like welcome email.
 export async function sendSellerPasswordResetEmail(params: {
   to: string

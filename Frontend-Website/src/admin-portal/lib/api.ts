@@ -109,6 +109,17 @@ export function loginAdmin(email: string, password: string): Promise<ApiAdmin> {
   return apiPost<ApiAdmin>('/admin/login', { email, password })
 }
 
+export type UpdateAdminPayload = { name?: string; email?: string; phone?: string }
+
+// A blank phone clears it on the server.
+export function updateAdmin(id: number, payload: UpdateAdminPayload): Promise<ApiAdmin> {
+  return apiPut<ApiAdmin>(`/admin/${id}`, payload)
+}
+
+export function changeAdminPassword(id: number, currentPassword: string, newPassword: string): Promise<void> {
+  return apiPut<void>(`/admin/${id}/password`, { currentPassword, newPassword })
+}
+
 export function fetchDashboardStats(): Promise<DashboardStats> {
   return apiGet<DashboardStats>('/admin/dashboard-stats')
 }

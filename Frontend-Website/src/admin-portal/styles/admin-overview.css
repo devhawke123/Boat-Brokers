@@ -79,7 +79,7 @@
 .overview-bar-column { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
 .overview-bar-fill { display: block; position: relative; width: min(46px, 90%); border-radius: 7px 7px 0 0; background: #7aacc9; }
 .overview-bar-fill strong { position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%); font-size: var(--v2-type-caption); font-weight: 500; color: #315773; }
-.overview-bar-labels { display: grid; margin: 12px 0 0 36px; gap: 16px; text-align: center; color: #64829a; font-size: var(--v2-type-caption); line-height: 1.5; }
+.overview-bar-labels { display: grid; margin: 12px 0 0 36px; gap: 16px; text-align: center; color: #64829a; font-size: var(--v2-type-caption); line-height: 1.3; overflow-wrap: anywhere; }
 @media (max-width: 1200px) and (min-width: 1051px) { .overview-donut-layout { gap: 14px; } .overview-donut { width: 170px; height: 170px; flex-basis: 170px; } }
 @media (max-width: 550px) { .overview-donut-layout { flex-direction: column; gap: 14px; } .overview-chart-legend { width: 100%; } .overview-chart-legend a { min-height: 54px; } .overview-calendar-month { display: block; margin: 6px 0 0; } .overview-bar-plot, .overview-bar-labels { gap: 10px; } }
 .overview-donut-center { pointer-events: none; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }

@@ -6,7 +6,7 @@ import { AuthLoginCarousel } from '../../../seller-portal/components/AuthLoginCa
 import { AccountButton, AccountField } from '../../../seller-portal/components/V2AccountSettings'
 import { EASE } from '../../../seller-portal/lib/motion'
 import { useAdminLogin } from '../../data/useAdminLogin'
-import { getStoredAdmin } from '../../lib/session'
+import { getLastAdminEmail, getStoredAdmin } from '../../lib/session'
 import '../../../seller-portal/pages/v2-login.css'
 
 export default function Login() {
@@ -14,7 +14,7 @@ export default function Login() {
   const navigate = useNavigate()
   const location = useLocation()
   const reduced = useReducedMotion()
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(getLastAdminEmail)
   const [password, setPassword] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const formRef = useRef<HTMLFormElement>(null)

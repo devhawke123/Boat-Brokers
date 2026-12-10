@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ChevronDown, LogOut, Settings } from 'lucide-react'
 import { EASE, inventoryMotion, quick } from '../../seller-portal/lib/motion'
 import type { Notice } from '../../seller-portal/components/ToastNotice'
+import { changeAdminPassword, updateAdmin } from '../lib/api'
 import { clearStoredAdmin, getStoredAdmin, setStoredAdmin } from '../lib/session'
 import AdminAccountSettings, { type AdminProfileDraft } from './AdminAccountSettings'
 
@@ -49,14 +50,21 @@ export function AdminProfileMenu({ onNotice }: { onNotice: (notice: Notice) => v
     window.location.replace('/admin-portal/login')
   }
 
-  // No admin profile API exists: edits are kept in the stored admin session only.
-  function saveProfile(next: AdminProfileDraft) {
+  // Name, email and phone save to the server. The Admin table has no location
+  // column, so location stays in the stored session (this device) only.
+  async function saveProfile(next: AdminProfileDraft) {
     if (!admin) return
-    const updated = { ...admin, name: next.name, email: next.email, phone: next.phone || null, location: next.location }
+    const saved = await updateAdmin(admin.id, { name: next.name, email: next.email, phone: next.phone })
+    const updated = { ...saved, location: next.location }
     setStoredAdmin(updated)
     setAdmin(updated)
     setSettingsOpen(false)
-    onNotice({ type: 'success', title: 'Profile updated', description: 'Your profile details have been saved on this device.' })
+    onNotice({ type: 'success', title: 'Profile updated', description: 'Your profile details have been saved.' })
+  }
+
+  async function changePassword(currentPassword: string, newPassword: string) {
+    if (!admin) return
+    await changeAdminPassword(admin.id, currentPassword, newPassword)
   }
 
   const hover = { backgroundColor: '#eaf4fc', borderColor: '#d9eaf5' }
@@ -147,6 +155,7 @@ export function AdminProfileMenu({ onNotice }: { onNotice: (notice: Notice) => v
             photo={admin.avatarUrl}
             adminId={admin.adminId}
             onSave={saveProfile}
+            onChangePassword={changePassword}
             onOpenChange={setSettingsOpen}
             returnFocusRef={triggerRef}
           />

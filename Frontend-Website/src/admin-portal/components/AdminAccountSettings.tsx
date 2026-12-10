@@ -20,9 +20,9 @@ import { directionalArrowVariants, EASE, inventoryMotion, quick } from '../../se
 import '../styles/v2-account-settings.css'
 
 // Port of boat-brokers V2AccountSettings (accountRole="Administrator").
-// Modal chrome/markup/CSS match the prototype. There is no admin profile or
-// password API, so Save writes to the stored admin session only (this device)
-// and the password view validates only, exactly like the prototype preview.
+// Modal chrome/markup/CSS match the prototype. Save and Update password call
+// the admin API through onSave / onChangePassword; a rejected promise's
+// message is shown in the dialog.
 
 export type AdminProfileDraft = { name: string; email: string; phone: string; location: string }
 
@@ -201,13 +201,15 @@ export default function AdminAccountSettings({
   photo,
   adminId,
   onSave,
+  onChangePassword,
   onOpenChange,
   returnFocusRef,
 }: {
   profile: AdminProfileDraft
   photo?: string | null
   adminId: string
-  onSave: (profile: AdminProfileDraft) => void
+  onSave: (profile: AdminProfileDraft) => Promise<void>
+  onChangePassword: (currentPassword: string, newPassword: string) => Promise<void>
   onOpenChange: (open: boolean) => void
   returnFocusRef: RefObject<HTMLButtonElement | null>
 }) {
@@ -215,7 +217,8 @@ export default function AdminAccountSettings({
   const [view, setView] = useState<View>('profile')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [password, setPassword] = useState({ current: '', next: '', confirm: '' })
-  const [passwordPreview, setPasswordPreview] = useState(false)
+  const [passwordUpdated, setPasswordUpdated] = useState(false)
+  const [saving, setSaving] = useState(false)
   const dialogRef = useRef<HTMLElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const reduced = useReducedMotion()
@@ -264,29 +267,37 @@ export default function AdminAccountSettings({
 
   function switchView(next: View) {
     setErrors({})
-    setPasswordPreview(false)
+    setPasswordUpdated(false)
     setPassword({ current: '', next: '', confirm: '' })
     setView(next)
   }
   function changeProfile(key: keyof AdminProfileDraft, value: string) {
     setDraft((current) => ({ ...current, [key]: value }))
-    setErrors((current) => ({ ...current, [key]: '' }))
+    setErrors((current) => ({ ...current, [key]: '', form: '' }))
   }
   function changePassword(key: keyof typeof password, value: string) {
     setPassword((current) => ({ ...current, [key]: value }))
     setErrors({})
-    setPasswordPreview(false)
+    setPasswordUpdated(false)
   }
-  function saveProfile(event: FormEvent) {
+  async function saveProfile(event: FormEvent) {
     event.preventDefault()
     const nextErrors: Record<string, string> = {}
     if (!draft.name.trim()) nextErrors.name = 'Enter your full name.'
-    if (draft.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())) nextErrors.email = 'Enter a valid email address.'
+    // Email is the admin's sign-in, so it can't be blank.
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())) nextErrors.email = 'Enter a valid email address.'
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return
-    onSave({ name: draft.name.trim(), email: draft.email.trim(), phone: draft.phone.trim(), location: draft.location.trim() })
+    setSaving(true)
+    try {
+      await onSave({ name: draft.name.trim(), email: draft.email.trim(), phone: draft.phone.trim(), location: draft.location.trim() })
+    } catch (err) {
+      setErrors({ form: err instanceof Error ? err.message : 'Your profile could not be saved.' })
+    } finally {
+      setSaving(false)
+    }
   }
-  function updatePassword(event: FormEvent) {
+  async function updatePassword(event: FormEvent) {
     event.preventDefault()
     const nextErrors: Record<string, string> = {}
     if (!password.current) nextErrors.current = 'Enter your current password.'
@@ -295,8 +306,16 @@ export default function AdminAccountSettings({
     if (!password.confirm || password.next !== password.confirm) nextErrors.confirm = 'The new passwords do not match.'
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return
-    setPassword({ current: '', next: '', confirm: '' })
-    setPasswordPreview(true)
+    setSaving(true)
+    try {
+      await onChangePassword(password.current, password.next)
+      setPassword({ current: '', next: '', confirm: '' })
+      setPasswordUpdated(true)
+    } catch (err) {
+      setErrors({ current: err instanceof Error ? err.message : 'Your password could not be changed.' })
+    } finally {
+      setSaving(false)
+    }
   }
 
   return createPortal(
@@ -387,6 +406,7 @@ export default function AdminAccountSettings({
                         value={draft.email}
                         onChange={(e) => changeProfile('email', e.target.value)}
                         error={errors.email}
+                        required
                       />
                       <AccountField
                         label="Phone number"
@@ -405,6 +425,11 @@ export default function AdminAccountSettings({
                         placeholder="City or region"
                       />
                     </div>
+                    {errors.form && (
+                      <p role="alert" className="v2-settings-error">
+                        {errors.form}
+                      </p>
+                    )}
                   </form>
                 )}
                 {view === 'password' && (
@@ -443,10 +468,8 @@ export default function AdminAccountSettings({
                     <div className="v2-settings-password-hint">
                       Use at least 8 characters and a password different from your current one.
                     </div>
-                    {passwordPreview && (
-                      <SettingsMessage title="Password checked">
-                        Your new password meets the requirements. This preview doesn’t change your sign-in password.
-                      </SettingsMessage>
+                    {passwordUpdated && (
+                      <SettingsMessage title="Password updated">Use your new password the next time you sign in.</SettingsMessage>
                     )}
                   </form>
                 )}
@@ -471,6 +494,7 @@ export default function AdminAccountSettings({
                 arrow="right"
                 type="submit"
                 form={view === 'profile' ? 'v2-profile-form' : 'v2-password-form'}
+                disabled={saving}
               >
                 {view === 'profile' ? 'Save changes' : 'Update password'}
               </AccountButton>
