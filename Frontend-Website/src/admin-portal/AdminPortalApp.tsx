@@ -42,7 +42,10 @@ export default function AdminPortalApp() {
     <MotionConfig reducedMotion="user" transition={quick}>
       <BrowserRouter basename="/admin-portal">
         <Routes>
-          <Route path="/login" element={<Login />} />
+          {/* Keyed so each auth screen starts with fresh form state. */}
+          <Route path="/login" element={<Login key="login" />} />
+          <Route path="/forgot-password" element={<Login key="forgot" />} />
+          <Route path="/reset-password" element={<Login key="reset" />} />
           <Route element={<Access />}>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/boats/new" element={<NewBoatRedirect />} />

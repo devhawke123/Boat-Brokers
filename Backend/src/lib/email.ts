@@ -488,6 +488,101 @@ ${loginUrl}
   }
 }
 
+// Admin "Forgot password?" link. Deliberately sent to CONTACT_EMAIL (the
+// business inbox), never to the address typed on the form or stored on the
+// admin, so a changed or guessed admin email can't receive a reset link.
+export async function sendAdminPasswordResetEmail(params: {
+  to: string
+  adminName: string
+  adminEmail: string
+  resetUrl: string
+}) {
+  const { to, adminName, adminEmail, resetUrl } = params
+
+  const html = renderEmailShell({
+    eyebrow: "Admin Password Reset",
+    heading: "Reset an admin password",
+    bodyHtml: `
+          <p style="font-size:15px; line-height:24px; color:#374151; margin:0 0 20px; font-family: Arial, sans-serif;">
+            Someone asked to reset the password for the admin account of <strong>${escapeHtml(adminName)}</strong> (${escapeHtml(adminEmail)}).
+          </p>
+          <p style="font-size:15px; line-height:24px; color:#374151; margin:0 0 28px; font-family: Arial, sans-serif;">
+            Admin reset links only ever come to this inbox. The link expires in one hour. If nobody asked for this, you can ignore this email.
+          </p>`,
+    ctaLabel: "Choose a new admin password",
+    ctaUrl: resetUrl,
+  })
+
+  const text = `Reset an admin password
+
+Someone asked to reset the password for the admin account of ${adminName} (${adminEmail}).
+
+Admin reset links only ever come to this inbox. Choose a new password (link expires in one hour):
+${resetUrl}
+
+If nobody asked for this, you can ignore this email.
+
+- The Boat Brokers`
+
+  try {
+    const response = await resend.emails.send({
+      from: `The Boat Brokers <${FROM_EMAIL}>`,
+      to,
+      subject: "Admin password reset requested",
+      html,
+      text,
+    })
+    if (response.error) console.error("Resend API Error sending admin-password-reset email:", response.error)
+  } catch (err) {
+    console.error("Exception sending admin-password-reset email:", err)
+  }
+}
+
+// Sent to the admin's OLD address when Profile settings changes the sign-in
+// email, so a typo or a takeover doesn't go unnoticed.
+export async function sendAdminEmailChangedEmail(params: { to: string; adminName: string; newEmail: string }) {
+  const { to, adminName, newEmail } = params
+  const firstName = adminName.trim().split(/\s+/)[0] || adminName
+  const loginUrl = `${CLIENT_ORIGIN}/admin-portal/login`
+
+  const html = renderEmailShell({
+    eyebrow: "Security Notice",
+    heading: `Your sign-in email was changed, ${escapeHtml(firstName)}`,
+    bodyHtml: `
+          <p style="font-size:15px; line-height:24px; color:#374151; margin:0 0 20px; font-family: Arial, sans-serif;">
+            The email address for your The Boat Brokers admin account was just changed from this address to <strong>${escapeHtml(newEmail)}</strong>. From now on, sign in with the new address.
+          </p>
+          <p style="font-size:15px; line-height:24px; color:#374151; margin:0 0 28px; font-family: Arial, sans-serif;">
+            If you didn&rsquo;t make this change, contact the business owner right away so the account can be secured.
+          </p>`,
+    ctaLabel: "Go to admin sign in",
+    ctaUrl: loginUrl,
+  })
+
+  const text = `Your sign-in email was changed, ${firstName}
+
+The email address for your The Boat Brokers admin account was just changed from this address to ${newEmail}. From now on, sign in with the new address.
+
+If you didn't make this change, contact the business owner right away so the account can be secured.
+
+${loginUrl}
+
+- The Boat Brokers`
+
+  try {
+    const response = await resend.emails.send({
+      from: `The Boat Brokers <${FROM_EMAIL}>`,
+      to,
+      subject: "Your admin sign-in email was changed",
+      html,
+      text,
+    })
+    if (response.error) console.error("Resend API Error sending admin-email-changed email:", response.error)
+  } catch (err) {
+    console.error("Exception sending admin-email-changed email:", err)
+  }
+}
+
 // Password-reset link for seller portal. Fire-and-forget safe like welcome email.
 export async function sendSellerPasswordResetEmail(params: {
   to: string

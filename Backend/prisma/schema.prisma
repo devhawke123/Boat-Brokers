@@ -247,6 +247,9 @@ model Admin {
   // Local path under /uploads (see Backend/src/lib/upload.ts), not an external link.
   avatarUrl   String?
   joiningDate DateTime @default(now())
+  // SHA-256 of the emailed reset token; the link itself only ever goes to CONTACT_EMAIL.
+  passwordResetToken   String?   @db.Text
+  passwordResetExpires DateTime?
 }
 
 enum ListingStatus {

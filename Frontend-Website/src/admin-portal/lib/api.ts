@@ -120,6 +120,16 @@ export function changeAdminPassword(id: number, currentPassword: string, newPass
   return apiPut<void>(`/admin/${id}/password`, { currentPassword, newPassword })
 }
 
+// The server answers the same whether or not the email is an admin's, and
+// emails the reset link to the business inbox (CONTACT_EMAIL) only.
+export function requestAdminPasswordReset(email: string): Promise<void> {
+  return apiPost<void>('/admin/forgot-password', { email })
+}
+
+export function resetAdminPassword(token: string, password: string): Promise<void> {
+  return apiPost<void>('/admin/reset-password', { token, password })
+}
+
 export function fetchDashboardStats(): Promise<DashboardStats> {
   return apiGet<DashboardStats>('/admin/dashboard-stats')
 }

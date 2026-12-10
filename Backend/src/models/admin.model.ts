@@ -12,3 +12,7 @@ export function findAdminById(id: number) {
 export function updateAdmin(id: number, data: Prisma.AdminUpdateInput) {
   return prisma.admin.update({ where: { id }, data });
 }
+
+export function findAdminByPasswordResetToken(passwordResetToken: string) {
+  return prisma.admin.findFirst({ where: { passwordResetToken } });
+}

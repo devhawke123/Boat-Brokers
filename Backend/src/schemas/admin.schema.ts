@@ -20,6 +20,15 @@ export const changeAdminPasswordSchema = z.object({
   newPassword: z.string().min(8),
 });
 
+export const forgotAdminPasswordSchema = z.object({
+  email: z.string().trim().email(),
+});
+
+export const resetAdminPasswordSchema = z.object({
+  token: z.string().min(1),
+  password: z.string().min(8),
+});
+
 export type AdminLoginInput = z.infer<typeof adminLoginSchema>;
 export type UpdateAdminInput = z.infer<typeof updateAdminSchema>;
 export type ChangeAdminPasswordInput = z.infer<typeof changeAdminPasswordSchema>;
