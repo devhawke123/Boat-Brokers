@@ -14,5 +14,13 @@ Backend/uploads/
 .vscode/*
 !.vscode/extensions.json
 
+# DB dumps / local backups (never ship to client remotes)
+/*.sql
+/*.sql.gz
+boat_brokers_dump*
+*_dump.sql
+*_dump.sql.gz
+Backend/prisma/linkify-blog-report.json
+
 # Client-delivered seller portal reference (not ours to commit)
 Frontend-Website/src/seller-portal/Seller-portal-client-frontend/
