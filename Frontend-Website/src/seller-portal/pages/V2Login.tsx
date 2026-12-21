@@ -103,7 +103,7 @@ export default function V2Login() {
       const message = err instanceof Error ? err.message : 'Something went wrong. Please try again.'
       // Keep messages on the field (like signup), not a separate form gap below Forgot password.
       // Email-format API errors belong under email; credential failures stay under password.
-      if (recovering || signingUp || /valid email/i.test(message)) setErrors({ email: message })
+      if (recovering || signingUp || /valid email address/i.test(message)) setErrors({ email: message })
       else setErrors({ password: message })
     } finally {
       setSubmitting(false)

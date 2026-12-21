@@ -27,6 +27,8 @@ assertAuthConfigured();
 
 const app = express();
 const port = process.env.PORT || 4000;
+// nginx is the only hop in front of this process.
+app.set("trust proxy", 1);
 const imagesRoot = path.resolve(__dirname, "..", "..", "boat brokers product images");
 const blogImagesRoot = path.resolve(__dirname, "..", "..", "bb-blogs");
 const uploadsRoot = path.resolve(__dirname, "..", "uploads");

@@ -9,8 +9,13 @@ export function findSellerById(id: number) {
   return prisma.seller.findUnique({ where: { id } });
 }
 
-export function findSellerByEmail(email: string) {
-  return prisma.seller.findUnique({ where: { email } });
+export async function findSellerByEmail(email: string) {
+  const trimmed = email.trim();
+  const normalized = trimmed.toLowerCase();
+  return (
+    (await prisma.seller.findUnique({ where: { email: normalized } })) ??
+    (normalized === trimmed ? null : await prisma.seller.findUnique({ where: { email: trimmed } }))
+  );
 }
 
 export function findSellerByPasswordResetToken(passwordResetToken: string) {

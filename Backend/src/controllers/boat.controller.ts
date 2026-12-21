@@ -19,6 +19,7 @@ import { serializeBoat, serializePublicBoat } from "../views/boat.view";
 import { canAccessSeller, isAdmin } from "../middleware/auth";
 import { serializeListing } from "../views/boatListing.view";
 import { sendAdminEmail, sendBoatSoldEmail, sendListingSubmittedEmail } from "../lib/email";
+import { prisma } from "../lib/prisma";
 
 export async function listBoats(req: Request, res: Response) {
   const admin = isAdmin(req);
@@ -34,6 +35,15 @@ export async function getBoat(req: Request, res: Response) {
   const includeDeleted = isAdmin(req) && req.query.includeDeleted === "true";
   const boat = await findBoatById(id, { includeDeleted });
   if (!boat) return res.status(404).json({ error: "Boat not found" });
+  // Public list already hides unapproved listings; the detail route must match
+  // or a guessed numeric id would expose a pending or rejected boat.
+  if (!canAccessSeller(req, boat.sellerId)) {
+    const listing = await prisma.boatListing.findFirst({
+      where: { boatId: boat.id },
+      select: { status: true },
+    });
+    if (listing && listing.status !== "APPROVED") return res.status(404).json({ error: "Boat not found" });
+  }
   res.json(canAccessSeller(req, boat.sellerId) ? serializeBoat(boat) : serializePublicBoat(boat));
 }
 

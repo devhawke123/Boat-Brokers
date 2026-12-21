@@ -532,9 +532,14 @@ If nobody asked for this, you can ignore this email.
       html,
       text,
     })
-    if (response.error) console.error("Resend API Error sending admin-password-reset email:", response.error)
+    if (response.error) {
+      console.error("Resend API Error sending admin-password-reset email:", response.error)
+      return false
+    }
+    return true
   } catch (err) {
     console.error("Exception sending admin-password-reset email:", err)
+    return false
   }
 }
 
@@ -625,9 +630,14 @@ If you didn't ask for a reset, you can ignore this email.
       html,
       text,
     })
-    if (response.error) console.error("Resend API Error sending seller-password-reset email:", response.error)
+    if (response.error) {
+      console.error("Resend API Error sending seller-password-reset email:", response.error)
+      return false
+    }
+    return true
   } catch (err) {
     console.error("Exception sending seller-password-reset email:", err)
+    return false
   }
 }
 

@@ -24,6 +24,7 @@ import {
 } from "../schemas/seller.schema";
 import { serializeSeller } from "../views/seller.view";
 import { signToken } from "../lib/authToken";
+import { normalizeEmail } from "../lib/normalizeEmail";
 import { isAdmin } from "../middleware/auth";
 import {
   sendSellerPasswordChangedEmail,
@@ -65,12 +66,14 @@ export async function createSellerHandler(req: Request, res: Response) {
   const parsed = createSellerSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
 
-  const existing = await findSellerByEmail(parsed.data.email);
+  const email = normalizeEmail(parsed.data.email);
+  const existing = await findSellerByEmail(email);
   if (existing) return res.status(409).json({ error: "Email already in use" });
 
   const plainPassword = parsed.data.password;
   const seller = await createSeller({
     ...parsed.data,
+    email,
     password: hashPassword(plainPassword),
   });
   await sendSellerWelcomeEmail({
@@ -93,9 +96,16 @@ export async function updateSellerHandler(req: Request, res: Response) {
   const existing = await findSellerById(id);
   if (!existing) return res.status(404).json({ error: "Seller not found" });
 
-  const { password, ...rest } = parsed.data;
+  const { password, email, ...rest } = parsed.data;
+  // Sellers change their own password through PUT /:id/password, which checks
+  // the current password. A stolen session must not be able to set a new one
+  // through the profile endpoint.
+  if (password && !isAdmin(req)) {
+    return res.status(403).json({ error: "Use the password form to change your password" });
+  }
   const seller = await updateSeller(id, {
     ...rest,
+    ...(email ? { email: normalizeEmail(email) } : {}),
     ...(password ? { password: hashPassword(password) } : {}),
   });
   if (password) {
@@ -217,11 +227,12 @@ export async function forgotSellerPasswordHandler(req: Request, res: Response) {
       passwordResetExpires: new Date(Date.now() + RESET_TOKEN_TTL_MS),
     });
     const resetUrl = `${publicSiteOrigin()}/seller-portal/reset-password?token=${encodeURIComponent(rawToken)}`;
-    await sendSellerPasswordResetEmail({
+    const sent = await sendSellerPasswordResetEmail({
       to: seller.email,
       sellerName: seller.name,
       resetUrl,
     });
+    if (!sent) console.error("Seller password reset email was not delivered.");
   }
 
   res.status(204).send();

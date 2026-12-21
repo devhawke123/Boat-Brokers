@@ -1,4 +1,5 @@
 import { optionalAuth, requireAdmin, requireSelfOrAdmin } from "../middleware/auth";
+import { rateLimit } from "../middleware/rateLimit";
 import { Router } from "express";
 import {
   changeSellerPasswordHandler,
@@ -17,10 +18,12 @@ import { uploadSellerAvatar } from "../lib/upload";
 
 export const sellersRouter = Router();
 
+const authAttemptLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, keyPrefix: "seller-auth" });
+
 sellersRouter.get("/", requireAdmin, listSellers);
-sellersRouter.post("/login", sellerLoginHandler);
-sellersRouter.post("/forgot-password", forgotSellerPasswordHandler);
-sellersRouter.post("/reset-password", resetSellerPasswordHandler);
+sellersRouter.post("/login", authAttemptLimit, sellerLoginHandler);
+sellersRouter.post("/forgot-password", authAttemptLimit, forgotSellerPasswordHandler);
+sellersRouter.post("/reset-password", authAttemptLimit, resetSellerPasswordHandler);
 sellersRouter.get("/:id", requireSelfOrAdmin, getSeller);
 sellersRouter.post("/", optionalAuth, createSellerHandler);
 sellersRouter.put("/:id", requireSelfOrAdmin, updateSellerHandler);

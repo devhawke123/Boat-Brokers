@@ -1,8 +1,14 @@
 import type { Prisma } from "@prisma/client";
+import { normalizeEmail } from "../lib/normalizeEmail";
 import { prisma } from "../lib/prisma";
 
-export function findAdminByEmail(email: string) {
-  return prisma.admin.findUnique({ where: { email } });
+export async function findAdminByEmail(email: string) {
+  const trimmed = email.trim();
+  const normalized = normalizeEmail(email);
+  return (
+    (await prisma.admin.findUnique({ where: { email: normalized } })) ??
+    (normalized === trimmed ? null : await prisma.admin.findUnique({ where: { email: trimmed } }))
+  );
 }
 
 export function findAdminById(id: number) {

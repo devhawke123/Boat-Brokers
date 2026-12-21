@@ -14,6 +14,9 @@ Backend/uploads/
 .vscode/*
 !.vscode/extensions.json
 
+# Copied production access logs for incident review (never commit)
+security-log-archive/
+
 # DB dumps / local backups (never ship to client remotes)
 /*.sql
 /*.sql.gz

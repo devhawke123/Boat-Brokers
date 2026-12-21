@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const createSellerSchema = z.object({
   name: z.string().min(1),
-  email: z.string().email(),
+  email: z.string().trim().email(),
   password: z.string().min(8),
   phone: z.string().min(1).optional(),
   location: z.string().min(1).optional(),
@@ -11,7 +11,7 @@ export const createSellerSchema = z.object({
 export const updateSellerSchema = createSellerSchema.partial();
 
 export const sellerLoginSchema = z.object({
-  email: z.string().email(),
+  email: z.string().trim().email(),
   password: z.string().min(1),
 });
 
@@ -21,7 +21,7 @@ export const changeSellerPasswordSchema = z.object({
 });
 
 export const forgotSellerPasswordSchema = z.object({
-  email: z.string().email(),
+  email: z.string().trim().email(),
 });
 
 export const resetSellerPasswordSchema = z.object({

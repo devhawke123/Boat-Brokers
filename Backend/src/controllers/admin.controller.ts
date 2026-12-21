@@ -14,6 +14,7 @@ import {
 } from "../schemas/admin.schema";
 import { serializeAdmin } from "../views/admin.view";
 import { signToken } from "../lib/authToken";
+import { normalizeEmail } from "../lib/normalizeEmail";
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 
@@ -44,7 +45,10 @@ export async function updateAdminHandler(req: Request, res: Response) {
 
   let admin;
   try {
-    admin = await updateAdmin(id, parsed.data);
+    admin = await updateAdmin(id, {
+      ...parsed.data,
+      ...(parsed.data.email ? { email: normalizeEmail(parsed.data.email) } : {}),
+    });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
       return res.status(409).json({ error: "That email address is already used by another admin" });
@@ -96,12 +100,13 @@ export async function forgotAdminPasswordHandler(req: Request, res: Response) {
       passwordResetToken: hashResetToken(rawToken),
       passwordResetExpires: new Date(Date.now() + RESET_TOKEN_TTL_MS),
     });
-    await sendAdminPasswordResetEmail({
+    const sent = await sendAdminPasswordResetEmail({
       to: contactEmail,
       adminName: admin.name,
       adminEmail: admin.email,
       resetUrl: `${publicSiteOrigin()}/admin-portal/reset-password?token=${encodeURIComponent(rawToken)}`,
     });
+    if (!sent) console.error("Admin password reset email was not delivered.");
   }
   res.status(204).send();
 }
