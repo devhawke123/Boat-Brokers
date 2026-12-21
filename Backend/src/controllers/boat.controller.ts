@@ -15,24 +15,26 @@ import {
   updateBoat,
 } from "../models/boat.model";
 import { createBoatSchema, updateBoatSchema } from "../schemas/boat.schema";
-import { serializeBoat } from "../views/boat.view";
+import { serializeBoat, serializePublicBoat } from "../views/boat.view";
+import { canAccessSeller, isAdmin } from "../middleware/auth";
 import { serializeListing } from "../views/boatListing.view";
 import { sendAdminEmail, sendBoatSoldEmail, sendListingSubmittedEmail } from "../lib/email";
 
 export async function listBoats(req: Request, res: Response) {
-  const includeDeleted = req.query.includeDeleted === "true";
+  const admin = isAdmin(req);
+  const includeDeleted = admin && req.query.includeDeleted === "true";
   const boats = await findAllBoats({ includeDeleted });
-  res.json(boats.map(serializeBoat));
+  res.json(boats.map(admin ? serializeBoat : serializePublicBoat));
 }
 
 export async function getBoat(req: Request, res: Response) {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return res.status(400).json({ error: "Invalid boat id" });
 
-  const includeDeleted = req.query.includeDeleted === "true";
+  const includeDeleted = isAdmin(req) && req.query.includeDeleted === "true";
   const boat = await findBoatById(id, { includeDeleted });
   if (!boat) return res.status(404).json({ error: "Boat not found" });
-  res.json(serializeBoat(boat));
+  res.json(canAccessSeller(req, boat.sellerId) ? serializeBoat(boat) : serializePublicBoat(boat));
 }
 
 export async function deleteBoatHandler(req: Request, res: Response) {
@@ -100,6 +102,11 @@ export async function restoreBoatHandler(req: Request, res: Response) {
 export async function createBoatHandler(req: Request, res: Response) {
   const parsed = createBoatSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  // Sellers can only create boats for themselves, and never skip admin approval.
+  if (!isAdmin(req)) {
+    parsed.data.sellerId = req.auth!.id;
+    parsed.data.adminCreated = false;
+  }
 
   // `customFields` must be destructured out: `...specs` is spread straight into
   // prisma.boat.create, and it's a relation rather than a column on Boat.
@@ -184,9 +191,13 @@ export async function updateBoatHandler(req: Request, res: Response) {
 
   const existing = await findBoatById(id);
   if (!existing) return res.status(404).json({ error: "Boat not found" });
+  if (!canAccessSeller(req, existing.sellerId)) return res.status(403).json({ error: "Not allowed" });
 
   const parsed = updateBoatSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  if (!isAdmin(req) && (parsed.data.isSold !== undefined || parsed.data.isUnderOffer !== undefined || parsed.data.isFeatured !== undefined)) {
+    return res.status(403).json({ error: "Only an admin can change sale or featured status" });
+  }
 
   const {
     customFields,

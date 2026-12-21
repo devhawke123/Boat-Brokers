@@ -13,3 +13,9 @@ export function serializeBoat(boat: BoatWithRelations) {
     images: boat.images.map((img) => ({ ...img, path: toMediaUrl(img.path) })),
   };
 }
+
+// Public storefront: no seller contact details at all.
+export function serializePublicBoat(boat: BoatWithRelations) {
+  const { seller: _seller, sellerId: _sellerId, ...rest } = serializeBoat(boat);
+  return rest;
+}

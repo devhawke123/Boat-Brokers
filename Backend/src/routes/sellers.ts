@@ -1,3 +1,4 @@
+import { optionalAuth, requireAdmin, requireSelfOrAdmin } from "../middleware/auth";
 import { Router } from "express";
 import {
   changeSellerPasswordHandler,
@@ -16,18 +17,18 @@ import { uploadSellerAvatar } from "../lib/upload";
 
 export const sellersRouter = Router();
 
-sellersRouter.get("/", listSellers);
+sellersRouter.get("/", requireAdmin, listSellers);
 sellersRouter.post("/login", sellerLoginHandler);
 sellersRouter.post("/forgot-password", forgotSellerPasswordHandler);
 sellersRouter.post("/reset-password", resetSellerPasswordHandler);
-sellersRouter.get("/:id", getSeller);
-sellersRouter.post("/", createSellerHandler);
-sellersRouter.put("/:id", updateSellerHandler);
-sellersRouter.delete("/:id", deleteSellerHandler);
-sellersRouter.put("/:id/password", changeSellerPasswordHandler);
-sellersRouter.patch("/:id/status", updateSellerStatusHandler);
+sellersRouter.get("/:id", requireSelfOrAdmin, getSeller);
+sellersRouter.post("/", optionalAuth, createSellerHandler);
+sellersRouter.put("/:id", requireSelfOrAdmin, updateSellerHandler);
+sellersRouter.delete("/:id", requireSelfOrAdmin, deleteSellerHandler);
+sellersRouter.put("/:id/password", requireSelfOrAdmin, changeSellerPasswordHandler);
+sellersRouter.patch("/:id/status", requireAdmin, updateSellerStatusHandler);
 
-sellersRouter.post("/:id/avatar", (req, res, next) => {
+sellersRouter.post("/:id/avatar", requireSelfOrAdmin, (req, res, next) => {
   uploadSellerAvatar(req, res, (err: unknown) => {
     if (err) return res.status(400).json({ error: err instanceof Error ? err.message : "Upload failed" });
     uploadSellerAvatarHandler(req, res).catch(next);
