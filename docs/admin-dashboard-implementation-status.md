@@ -15,7 +15,7 @@ verified" record, module by module)
   `seller-portal/`'s structure and reusing its components/hooks/API wrappers
   wherever they're portal-agnostic (Seller, Boat, Listing, Comment data,
   `Button`, `FormField`).
-- **Login**: `admin@example.com` / `admin` (seeded via `Backend/prisma/seed-admin.js`).
+- **Login**: the first admin account is created with `Backend/prisma/seed-admin.js`. Credentials are not stored in this repository.
   Auth is a stateless credential check against `Admin` (scrypt-hashed password,
   no JWT/session) — same pattern the existing Seller login already used. This
   is **not real security**; it's a deliberate consistency choice since the
