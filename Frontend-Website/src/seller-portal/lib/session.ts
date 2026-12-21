@@ -1,21 +1,31 @@
 import type { ApiSeller } from './api'
 
-// The seller-login endpoint is a stateless credential check (no cookie/token
-// issued by the backend), so the logged-in seller is persisted here instead.
+// Login returns the seller plus a signed token; both are kept here and the
+// token is sent as a Bearer header on every seller API call.
 const STORAGE_KEY = 'seller-portal:seller'
 
-export function getStoredSeller(): ApiSeller | null {
+type StoredSeller = ApiSeller & { token?: string }
+
+// A session without a token (saved before server-side auth existed) counts as signed out.
+export function getStoredSeller(): StoredSeller | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    return raw ? (JSON.parse(raw) as ApiSeller) : null
+    const seller = raw ? (JSON.parse(raw) as StoredSeller) : null
+    return seller?.token ? seller : null
   } catch {
     return null
   }
 }
 
-export function setStoredSeller(seller: ApiSeller) {
+export function getSellerToken(): string | null {
+  return getStoredSeller()?.token ?? null
+}
+
+// Profile/avatar saves pass the seller without a token; keep the current one.
+export function setStoredSeller(seller: StoredSeller) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(seller))
+    const token = seller.token ?? getSellerToken()
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...seller, token }))
   } catch {
     // Storage unavailable (private browsing, quota) — login still succeeds,
     // just won't persist across a reload.

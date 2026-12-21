@@ -18,8 +18,10 @@ export const listingInclude = {
   },
 };
 
-export function findAllListings() {
+// sellerId given: only that seller's listings (seller portal). Omitted: all (admin).
+export function findAllListings(sellerId?: number) {
   return prisma.boatListing.findMany({
+    where: sellerId === undefined ? undefined : { sellerId },
     include: listingInclude,
     orderBy: { id: "asc" },
   });

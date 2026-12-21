@@ -1,3 +1,4 @@
+import { requireAdmin } from "../middleware/auth";
 import { Router } from "express";
 import {
   createBuyerHandler,
@@ -9,6 +10,7 @@ import {
 } from "../controllers/buyer.controller";
 
 export const buyersRouter = Router();
+buyersRouter.use(requireAdmin);
 
 buyersRouter.get("/", listBuyers);
 buyersRouter.get("/:id", getBuyer);

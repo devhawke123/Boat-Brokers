@@ -1,3 +1,4 @@
+import { authHeaders, handleUnauthorized } from './authHeaders'
 export type ApiBoatImage = {
   id: number
   path: string | null
@@ -188,6 +189,7 @@ function extractErrorMessage(body: unknown): string | null {
 
 async function readResponse<T>(res: Response, path: string): Promise<T> {
   if (!res.ok) {
+    handleUnauthorized(res)
     const body: unknown = await res.json().catch(() => null)
     throw new Error(extractErrorMessage(body) ?? `Request to ${path} failed with ${res.status}`)
   }
@@ -195,14 +197,14 @@ async function readResponse<T>(res: Response, path: string): Promise<T> {
 }
 
 async function apiGet<T>(path: string): Promise<T> {
-  const res = await fetchWithTimeout(`${API_BASE}${path}`)
+  const res = await fetchWithTimeout(`${API_BASE}${path}`, { headers: authHeaders() })
   return readResponse<T>(res, path)
 }
 
 async function apiPost<T>(path: string, body: unknown): Promise<T> {
   const res = await fetchWithTimeout(`${API_BASE}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
     body: JSON.stringify(body),
   })
   return readResponse<T>(res, path)
@@ -211,14 +213,14 @@ async function apiPost<T>(path: string, body: unknown): Promise<T> {
 async function apiPatch<T>(path: string, body: unknown): Promise<T> {
   const res = await fetchWithTimeout(`${API_BASE}${path}`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
     body: JSON.stringify(body),
   })
   return readResponse<T>(res, path)
 }
 
 async function apiDelete<T>(path: string): Promise<T> {
-  const res = await fetchWithTimeout(`${API_BASE}${path}`, { method: 'DELETE' })
+  const res = await fetchWithTimeout(`${API_BASE}${path}`, { method: 'DELETE', headers: authHeaders() })
   return readResponse<T>(res, path)
 }
 

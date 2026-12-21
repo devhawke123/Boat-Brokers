@@ -1,3 +1,4 @@
+import { requireAdmin } from "../middleware/auth";
 import { Router } from "express";
 import {
   createLeadHandler,
@@ -9,6 +10,7 @@ import {
 } from "../controllers/lead.controller";
 
 export const leadsRouter = Router();
+leadsRouter.use(requireAdmin);
 
 leadsRouter.get("/", listLeads);
 leadsRouter.get("/:id", getLead);

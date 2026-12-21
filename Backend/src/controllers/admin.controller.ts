@@ -13,6 +13,7 @@ import {
   updateAdminSchema,
 } from "../schemas/admin.schema";
 import { serializeAdmin } from "../views/admin.view";
+import { signToken } from "../lib/authToken";
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 
@@ -28,7 +29,7 @@ export async function adminLoginHandler(req: Request, res: Response) {
   if (!admin || !admin.password || !verifyPassword(parsed.data.password, admin.password)) {
     return res.status(401).json({ error: "Invalid email or password" });
   }
-  res.json(serializeAdmin(admin));
+  res.json({ ...serializeAdmin(admin), token: signToken({ role: "admin", id: admin.id }) });
 }
 
 export async function updateAdminHandler(req: Request, res: Response) {
@@ -67,7 +68,7 @@ export async function changeAdminPasswordHandler(req: Request, res: Response) {
   if (!existing) return res.status(404).json({ error: "Admin not found" });
 
   if (!existing.password || !verifyPassword(parsed.data.currentPassword, existing.password)) {
-    return res.status(401).json({ error: "Current password is incorrect" });
+    return res.status(400).json({ error: "Current password is incorrect" });
   }
 
   await updateAdmin(id, { password: hashPassword(parsed.data.newPassword) });

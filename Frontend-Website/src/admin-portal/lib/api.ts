@@ -1,4 +1,5 @@
 import type { ApiSeller, SellerStatus } from '../../seller-portal/lib/api'
+import { authHeaders, handleUnauthorized } from '../../lib/authHeaders'
 
 export type ApiAdmin = {
   id: number
@@ -61,6 +62,7 @@ function extractErrorMessage(body: unknown): string | null {
 
 async function readResponse<T>(res: Response, path: string): Promise<T> {
   if (!res.ok) {
+    handleUnauthorized(res)
     const body: unknown = await res.json().catch(() => null)
     throw new Error(extractErrorMessage(body) ?? `Request to ${path} failed with ${res.status}`)
   }
@@ -71,7 +73,7 @@ async function readResponse<T>(res: Response, path: string): Promise<T> {
 async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetchWithTimeout(`${API_BASE}${path}`, {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
+    headers: { 'Content-Type': 'application/json', ...authHeaders(), ...init?.headers },
   })
   return readResponse<T>(res, path)
 }
@@ -99,7 +101,7 @@ function apiDelete(path: string): Promise<void> {
 // Bypasses the JSON Content-Type header so the browser can set its own
 // multipart boundary for file uploads (e.g. a blog post image).
 async function apiFormData<T>(path: string, method: 'POST' | 'PUT', formData: FormData): Promise<T> {
-  const res = await fetchWithTimeout(`${API_BASE}${path}`, { method, body: formData }, UPLOAD_TIMEOUT_MS)
+  const res = await fetchWithTimeout(`${API_BASE}${path}`, { method, body: formData, headers: authHeaders() }, UPLOAD_TIMEOUT_MS)
   return readResponse<T>(res, path)
 }
 

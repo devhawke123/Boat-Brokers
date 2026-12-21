@@ -1,3 +1,4 @@
+import { authHeaders, handleUnauthorized } from '../../lib/authHeaders'
 export type SellerStatus = 'NEW' | 'CONTACTED' | 'LISTED' | 'LOST'
 
 export type ApiSeller = {
@@ -82,6 +83,7 @@ export type ApiBoatListing = {
 
 const API_BASE = '/api'
 
+
 const DEFAULT_TIMEOUT_MS = 30_000
 // Photo/brochure uploads can carry up to 20 files, so give them more room
 // before treating the request as hung.
@@ -120,6 +122,7 @@ function extractErrorMessage(body: unknown): string | null {
 
 async function readResponse<T>(res: Response, path: string): Promise<T> {
   if (!res.ok) {
+    handleUnauthorized(res)
     const body: unknown = await res.json().catch(() => null)
     throw new Error(extractErrorMessage(body) ?? `Request to ${path} failed with ${res.status}`)
   }
@@ -130,7 +133,7 @@ async function readResponse<T>(res: Response, path: string): Promise<T> {
 async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetchWithTimeout(`${API_BASE}${path}`, {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
+    headers: { 'Content-Type': 'application/json', ...authHeaders(), ...init?.headers },
   })
   return readResponse<T>(res, path)
 }
@@ -138,7 +141,7 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
 // Bypasses the JSON Content-Type header so the browser can set its own
 // multipart boundary for file uploads (e.g. boat photos).
 async function apiPostFormData<T>(path: string, formData: FormData): Promise<T> {
-  const res = await fetchWithTimeout(`${API_BASE}${path}`, { method: 'POST', body: formData }, UPLOAD_TIMEOUT_MS)
+  const res = await fetchWithTimeout(`${API_BASE}${path}`, { method: 'POST', body: formData, headers: authHeaders() }, UPLOAD_TIMEOUT_MS)
   return readResponse<T>(res, path)
 }
 
@@ -232,7 +235,7 @@ export function createBoat(formData: FormData): Promise<CreateBoatResponse> {
 // Partially updates an existing boat. Same FormData shape as createBoat but
 // all fields are optional. New photos are appended; existing ones are kept.
 export function updateBoat(boatId: number, formData: FormData): Promise<ApiBoat> {
-  const res = fetchWithTimeout(`${API_BASE}/boats/${boatId}`, { method: 'PATCH', body: formData }, UPLOAD_TIMEOUT_MS)
+  const res = fetchWithTimeout(`${API_BASE}/boats/${boatId}`, { method: 'PATCH', body: formData, headers: authHeaders() }, UPLOAD_TIMEOUT_MS)
   return res.then((r) => readResponse<ApiBoat>(r, `/boats/${boatId}`))
 }
 

@@ -21,6 +21,9 @@ import { contactRouter } from "./routes/contact";
 import { valuationRouter } from "./routes/valuation";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { prisma } from "./lib/prisma";
+import { assertAuthConfigured } from "./lib/authToken";
+
+assertAuthConfigured();
 
 const app = express();
 const port = process.env.PORT || 4000;

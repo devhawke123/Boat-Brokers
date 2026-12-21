@@ -1,3 +1,4 @@
+import { requireAdmin } from "../middleware/auth";
 import type { NextFunction, Request, Response } from "express";
 import { Router } from "express";
 import {
@@ -10,6 +11,7 @@ import {
 import { uploadBlogImage } from "../lib/upload";
 
 export const blogAdminRouter = Router();
+blogAdminRouter.use(requireAdmin);
 
 function withImageUpload(handler: (req: Request, res: Response) => Promise<unknown>) {
   return (req: Request, res: Response, next: NextFunction) => {

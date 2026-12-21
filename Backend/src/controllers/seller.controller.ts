@@ -23,6 +23,8 @@ import {
   updateSellerStatusSchema,
 } from "../schemas/seller.schema";
 import { serializeSeller } from "../views/seller.view";
+import { signToken } from "../lib/authToken";
+import { isAdmin } from "../middleware/auth";
 import {
   sendSellerPasswordChangedEmail,
   sendSellerPasswordResetEmail,
@@ -76,7 +78,9 @@ export async function createSellerHandler(req: Request, res: Response) {
     sellerName: seller.name,
     password: plainPassword,
   });
-  res.status(201).json(serializeSeller(seller));
+  // Self-signup signs the new seller straight in; an admin creating a seller does not.
+  const token = isAdmin(req) ? undefined : signToken({ role: "seller", id: seller.id });
+  res.status(201).json({ ...serializeSeller(seller), token });
 }
 
 export async function updateSellerHandler(req: Request, res: Response) {
@@ -148,7 +152,7 @@ export async function changeSellerPasswordHandler(req: Request, res: Response) {
   if (!existing) return res.status(404).json({ error: "Seller not found" });
 
   if (!existing.password || !verifyPassword(parsed.data.currentPassword, existing.password)) {
-    return res.status(401).json({ error: "Current password is incorrect" });
+    return res.status(400).json({ error: "Current password is incorrect" });
   }
 
   await updateSeller(id, { password: hashPassword(parsed.data.newPassword) });
@@ -196,7 +200,7 @@ export async function sellerLoginHandler(req: Request, res: Response) {
   if (!seller || !seller.password || !verifyPassword(parsed.data.password, seller.password)) {
     return res.status(401).json({ error: "Invalid email or password" });
   }
-  res.json(serializeSeller(seller));
+  res.json({ ...serializeSeller(seller), token: signToken({ role: "seller", id: seller.id }) });
 }
 
 // Always 204 — don't reveal whether the email exists.
