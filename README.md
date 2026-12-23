@@ -94,8 +94,8 @@ Backend/
     schema.prisma         Data model (Boat, BoatImage, Seller, BlogPost)
     migrations/           Generated SQL migrations
     seed-data/            JSON source data for the seed scripts
-bb-blogs/                 Blog header images, one folder per post
-boat brokers product images/   Boat photos
+bb-blogs/                 Blog header images, one folder per post (kept on the server, not in git)
+boat brokers product images/   Boat photos (kept on the server, not in git)
 docker-compose.yml        Local MySQL service
 ```
 

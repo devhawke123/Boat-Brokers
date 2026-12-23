@@ -1,29 +1,46 @@
+# Dependencies and build output
 node_modules/
 dist/
 build/
+Frontend-Website/dist/
+Backend/dist/
 
+# Secrets and local env
 .env
 .env.local
+.env.*.local
 deploy_key
 deploy_key.pub
+
+# Logs and local tooling
 *.log
 .DS_Store
 coverage/
 .playwright-mcp/
-Backend/uploads/
+.claude/
+security-log-archive/
+
+# Editor
 .vscode/*
 !.vscode/extensions.json
 
-# Copied production access logs for incident review (never commit)
-security-log-archive/
+# Runtime uploads and listing media (keep these on the server, not in git)
+Backend/uploads/
+bb-blogs/
+boat brokers product images/
+pdf borchures/
 
-# DB dumps / local backups (never ship to client remotes)
+# DB dumps / local backups (keep Prisma migration SQL tracked)
 /*.sql
 /*.sql.gz
 boat_brokers_dump*
 *_dump.sql
 *_dump.sql.gz
 Backend/prisma/linkify-blog-report.json
+
+# Source spreadsheets and local catalogues
+*.xlsx
+*.xls
 
 # Client-delivered seller portal reference (not ours to commit)
 Frontend-Website/src/seller-portal/Seller-portal-client-frontend/
